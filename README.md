@@ -6,11 +6,7 @@ A modern, fully responsive **eCommerce web application** built with **React**, *
 
 ## 🚀 Live Demo
 
-🔗 **https://muhammadhuzaifayousaf.github.io/ecommerce-frontend/**
-
-## 📖 Project Documentation
-
-📄 **https://drive.google.com/file/d/1g6lAi9o9RGVqysEF54cbjk7uEjh9v9Pd/**
+🔗 **https://e-commerce-frontend-liard-six.vercel.app/**
 
 ## ✨ Features
 
