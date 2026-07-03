@@ -108,7 +108,7 @@ src/
 
 ```bash
 # Clone the repository
-git clone https://github.com/muhammadhuzaifayousaf/ecommerce-frontend.git
+git clone https://github.com/AhmedRaza14/E-Commerce_Frontend.git
 
 # Navigate into the project
 cd ecommerce-frontend
@@ -132,9 +132,8 @@ The built files will be in the `dist` folder, ready for deployment.
 
 ## 👨‍💻 Author
 
-**Muhammad Huzaifa Yousaf**  
-- GitHub: [muhammadhuzaifayousaf](https://github.com/muhammadhuzaifayousaf)  
-- LinkedIn: [Muhammad Huzaifa Yousaf](https://www.linkedin.com/in/muhammad-huzaifa-yousaf/)
+**Ahmed Raza**  
+- GitHub: [Ahmed Raza](https://github.com/AhmedRaza14)  
 
 ## 📄 License
 
