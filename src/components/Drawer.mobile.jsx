@@ -1,5 +1,6 @@
 import { Home, LayoutGrid, Heart, ShoppingBag, Globe, Phone, Info, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { img } from '../utils/helpers'
 
 const menuGroups = [
   [
@@ -32,6 +33,24 @@ export default function DrawerMobile({ isOpen = false, onClose }) {
           <button type="button" onClick={onClose} className="rounded-lg p-2 hover:bg-bg-light">
             <X size={18} />
           </button>
+        </div>
+
+        {/* Avatar + Sign up / Login */}
+        <div className="flex items-center gap-3 border-b border-border-col bg-bg-light px-4 py-4">
+          <img
+            src={img('pic1.jpg')}
+            alt="User avatar"
+            className="h-12 w-12 rounded-full border border-white object-cover shadow-sm"
+            onError={(e) => { e.target.src = 'https://placehold.co/48x48' }}
+          />
+          <div className="text-sm">
+            <p className="text-text-muted">Welcome!</p>
+            <p className="font-semibold text-text-primary">
+              <Link to="/products" onClick={onClose} className="hover:text-primary">Sign up</Link>
+              <span className="mx-1.5 text-text-muted">|</span>
+              <Link to="/products" onClick={onClose} className="hover:text-primary">Login</Link>
+            </p>
+          </div>
         </div>
 
         <div className="space-y-4 p-4">

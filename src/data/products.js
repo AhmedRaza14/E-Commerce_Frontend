@@ -2,6 +2,13 @@
 // MOCK DATA — replace image filenames with your actual files in public/images/
 // ─────────────────────────────────────────────────────────────────────────────
 
+// Week 02: products now live in src/data/products.json (id, name, price,
+// image, description, category, stock). This file imports that JSON and adds
+// a few extra cosmetic fields (rating, brand, seller, specs...) that the
+// existing UI components (ProductCard, ProductDetailPage) already expect,
+// so nothing else in the app needs to change.
+import productsData from './products.json'
+
 export const navCategories = [
   'All category', 'Hot offers', 'Gift boxes', 'Projects', 'Menu item', 'Help',
 ]
@@ -18,185 +25,33 @@ export const heroCategories = [
   'More category',
 ]
 
-export const sidebarCategories = [
-  { name: 'Mobile accessory', count: 12911 },
-  { name: 'Electronics', count: 8453 },
-  { name: 'Smartphones', count: 4219 },
-  { name: 'Modern tech', count: 3100 },
-]
+// Built dynamically from products.json so the sidebar always matches the
+// categories that actually exist in the data (fixes a bug where the old
+// hardcoded list didn't match any real product category).
+export const sidebarCategories = [...new Set(productsData.map((p) => p.category))].map(
+  (name) => ({
+    name,
+    count: productsData.filter((p) => p.category === name).length,
+  })
+)
 
 export const brands = ['Samsung', 'Apple', 'Huawei', 'Pocco', 'Lenovo']
 export const features = ['Metallic', 'Plastic cover', '8GB Ram', 'Super power', 'Large Memory']
 export const conditions = ['Any', 'Refurbished', 'Brand new', 'Old items']
 export const ratingFilters = [5, 4, 3, 2]
 
-export const products = [
-  {
-    id: 1,
-    name: 'T-shirts with multiple colors for men',
-    price: 10.30,
-    originalPrice: null,
-    rating: 7.5,
-    orders: 154,
-    freeShipping: true,
-    category: 'Clothes and wear',
-    brand: 'Apple',
-    image: 'tshirt.jpg',
-    seller: 'Artel Market',
-    discount: -25,
-    description:
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-    specs: {
-      Model: '#8786867',
-      Style: 'Classic style',
-      Certificate: 'ISO-898921212',
-      Size: '34mm x 450mm x 19mm',
-      Memory: '36GB RAM',
-    },
-    features: [
-      'Some great feature name here',
-      'Lorem ipsum dolor sit amet, consectetur',
-      'Duis aute irure dolor in reprehenderit',
-      'Some great feature name here',
-    ],
-  },
-  {
-    id: 2,
-    name: 'Solid Backpack blue jeans large size',
-    price: 10.30,
-    originalPrice: 12.80,
-    rating: 5.9,
-    orders: 154,
-    freeShipping: true,
-    category: 'Clothes and wear',
-    brand: 'Samsung',
-    image: 'backpack.jpg',
-    seller: 'Best factory LLC',
-    discount: -25,
-    description: 'High quality solid backpack made from premium denim material.',
-    specs: { Model: '#4521', Style: 'Casual', Material: 'Denim', Size: 'Large' },
-    features: ['Water resistant', 'Multiple pockets', 'Padded straps'],
-  },
-  {
-    id: 3,
-    name: 'GoPro HERO6 4K Action Camera - Black',
-    price: 99.50,
-    originalPrice: 128.00,
-    rating: 7.5,
-    orders: 154,
-    freeShipping: true,
-    category: 'Electronics',
-    brand: 'Apple',
-    image: 'camera.jpg',
-    seller: 'Artel Market',
-    discount: -25,
-    description: 'Professional 4K action camera for all your adventures.',
-    specs: { Model: 'HERO6', Resolution: '4K', Waterproof: 'Yes' },
-    features: ['4K video', 'Waterproof', 'Voice control'],
-  },
-  {
-    id: 4,
-    name: 'Water boiler black for kitchen 1200W',
-    price: 80.95,
-    originalPrice: null,
-    rating: 7.5,
-    orders: 154,
-    freeShipping: true,
-    category: 'Home and outdoor',
-    brand: 'Pocco',
-    image: 'kettle.jpg',
-    seller: 'Artel Market',
-    discount: null,
-    description: 'Modern electric water boiler with fast heating technology.',
-    specs: { Model: 'WB1200', Wattage: '1200W', Capacity: '1.7L' },
-    features: ['Auto shutoff', 'Boil-dry protection', 'Cordless design'],
-  },
-  {
-    id: 5,
-    name: 'Canon Camera EOS 2000 Black 10x zoom',
-    price: 998.00,
-    originalPrice: 1128.00,
-    rating: 7.5,
-    orders: 154,
-    freeShipping: true,
-    category: 'Electronics',
-    brand: 'Samsung',
-    image: 'phone1.jpg',
-    seller: 'Guanjoi Trading LLC',
-    discount: -25,
-    description: 'Professional DSLR camera with 10x optical zoom.',
-    specs: { Model: 'EOS 2000', Zoom: '10x', Sensor: 'APS-C' },
-    features: ['4K video recording', 'Built-in WiFi', 'Touchscreen LCD'],
-  },
-  {
-    id: 6,
-    name: 'Apple iPhone 12 Pro 256GB Blue',
-    price: 99.50,
-    originalPrice: 128.00,
-    rating: 7.5,
-    orders: 154,
-    freeShipping: true,
-    category: 'Smartphones',
-    brand: 'Apple',
-    image: 'phone2.jpg',
-    seller: 'Artel Market',
-    discount: -25,
-    description: 'Flagship iPhone with triple camera system.',
-    specs: { Model: 'iPhone 12 Pro', Storage: '256GB', Color: 'Blue' },
-    features: ['5G capable', 'ProMotion display', 'Night mode'],
-  },
-  {
-    id: 7,
-    name: 'Huawei P30 Lite Midnight Black',
-    price: 99.50,
-    originalPrice: 128.00,
-    rating: 7.5,
-    orders: 154,
-    freeShipping: true,
-    category: 'Smartphones',
-    brand: 'Huawei',
-    image: 'phone3.jpg',
-    seller: 'Artel Market',
-    discount: -25,
-    description: 'Mid-range smartphone with impressive camera.',
-    specs: { Model: 'P30 Lite', Storage: '128GB', RAM: '6GB' },
-    features: ['Triple camera', 'Fast charging', 'Long battery life'],
-  },
-  {
-    id: 8,
-    name: 'MacBook Pro 16" Space Gray 2023',
-    price: 99.50,
-    originalPrice: 128.00,
-    rating: 7.5,
-    orders: 154,
-    freeShipping: true,
-    category: 'Computer and tech',
-    brand: 'Apple',
-    image: 'laptop.jpg',
-    seller: 'Artel Market',
-    discount: -25,
-    description: 'Powerful laptop for professionals.',
-    specs: { Model: 'MacBook Pro 16"', Chip: 'M2 Pro', RAM: '16GB' },
-    features: ['Liquid Retina XDR display', '22-hour battery', 'MagSafe charging'],
-  },
-  {
-    id: 9,
-    name: 'Smart Watch Series 7 Silver Gray',
-    price: 99.50,
-    originalPrice: 128.00,
-    rating: 7.5,
-    orders: 154,
-    freeShipping: true,
-    category: 'Electronics',
-    brand: 'Samsung',
-    image: 'smartwatch.jpg',
-    seller: 'Best factory LLC',
-    discount: -25,
-    description: 'Advanced smartwatch with health monitoring.',
-    specs: { Model: 'Series 7', Display: 'AMOLED', Battery: '18 hours' },
-    features: ['Heart rate monitor', 'GPS', 'Water resistant 50m'],
-  },
-]
+export const products = productsData.map((p, i) => ({
+  ...p, // id, name, price, image, description, category, stock
+  originalPrice: p.price > 50 ? Math.round(p.price * 1.15 * 100) / 100 : null,
+  rating: Math.round((4 + (i % 5) * 0.3) * 10) / 10,
+  orders: 40 + i * 11,
+  freeShipping: true,
+  brand: ['Samsung', 'Apple', 'Huawei', 'Pocco', 'Lenovo'][i % 5],
+  seller: ['Artel Market', 'Best factory LLC', 'Guanjoi Trading LLC'][i % 3],
+  discount: p.price > 50 ? -15 : null,
+  specs: { Category: p.category, Availability: p.stock > 0 ? 'In stock' : 'Out of stock' },
+  features: ['Quality checked', 'Fast shipping', '30-day return policy'],
+}))
 
 // ─── Cart Data ───────────────────────────────────────────────────────────────
 
@@ -305,3 +160,6 @@ export const savedForLater = products.slice(2, 6).map((p) => ({
   price: 99.5,
 }));
 
+// Week 02: "featured products" for the Home Page — first 6 products
+// straight from products.json, used with useState in HomePage.jsx.
+export const featuredProducts = products.slice(0, 6)

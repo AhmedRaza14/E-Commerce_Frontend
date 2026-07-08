@@ -36,29 +36,31 @@ const cartItems = [
   },
 ];
 
+// Note: ids below match the real products in src/data/products.json,
+// so clicking a "Saved for later" card links to the correct product page.
 export const savedProducts = [
   {
-    id: 1,
-    name: "GoPro HERO6 4K Action Camera",
-    image: img("camera.jpg"),
-    price: 99.5,
-  },
-  {
-    id: 2,
-    name: "iPhone 12",
-    image: img("phone1.jpg"),
-    price: 99.5,
-  },
-  {
     id: 3,
-    name: "Smart Watch",
-    image: img("smartwatch.jpg"),
+    name: "GoPro HERO6 4K Action Camera",
+    image: "camera.jpg", // raw filename — img() is applied where it's rendered
     price: 99.5,
   },
   {
-    id: 4,
-    name: "Laptop",
-    image: img("laptop.jpg"),
+    id: 6,
+    name: "Apple iPhone 12 Pro 256GB",
+    image: "phone2.jpg",
+    price: 99.5,
+  },
+  {
+    id: 9,
+    name: "Smart Watch Series 7",
+    image: "smartwatch.jpg",
+    price: 99.5,
+  },
+  {
+    id: 8,
+    name: "MacBook Pro 16\" Space Gray",
+    image: "laptop.jpg",
     price: 99.5,
   },
 ];

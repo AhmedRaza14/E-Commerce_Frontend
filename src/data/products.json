@@ -1,0 +1,110 @@
+[
+  {
+    "id": 1,
+    "name": "Classic Cotton T-Shirt",
+    "price": 10.30,
+    "image": "tshirt.jpg",
+    "description": "Soft, breathable cotton t-shirt available in multiple colors. Perfect for everyday casual wear.",
+    "category": "Clothing",
+    "stock": 45
+  },
+  {
+    "id": 2,
+    "name": "Denim Travel Backpack",
+    "price": 34.00,
+    "image": "backpack.jpg",
+    "description": "Durable denim backpack with multiple compartments, padded straps, and a water-resistant finish.",
+    "category": "Clothing",
+    "stock": 20
+  },
+  {
+    "id": 3,
+    "name": "GoPro HERO6 4K Action Camera",
+    "price": 99.50,
+    "image": "camera.jpg",
+    "description": "Professional 4K action camera with waterproof housing and voice control, built for adventure.",
+    "category": "Electronics",
+    "stock": 12
+  },
+  {
+    "id": 4,
+    "name": "Electric Kettle 1200W",
+    "price": 80.95,
+    "image": "kettle.jpg",
+    "description": "Fast-boiling electric kettle with auto shutoff and boil-dry protection for everyday kitchen use.",
+    "category": "Home & Kitchen",
+    "stock": 30
+  },
+  {
+    "id": 5,
+    "name": "Canon EOS 2000 DSLR Camera",
+    "price": 998.00,
+    "image": "phone1.jpg",
+    "description": "Professional DSLR camera with 10x optical zoom, 4K video recording, and built-in WiFi.",
+    "category": "Electronics",
+    "stock": 8
+  },
+  {
+    "id": 6,
+    "name": "Apple iPhone 12 Pro 256GB",
+    "price": 799.00,
+    "image": "phone2.jpg",
+    "description": "Flagship smartphone with a triple camera system, 5G connectivity, and a stunning ProMotion display.",
+    "category": "Electronics",
+    "stock": 15
+  },
+  {
+    "id": 7,
+    "name": "Huawei P30 Lite",
+    "price": 249.00,
+    "image": "phone3.jpg",
+    "description": "Mid-range smartphone with an impressive triple camera setup and long-lasting battery life.",
+    "category": "Electronics",
+    "stock": 25
+  },
+  {
+    "id": 8,
+    "name": "MacBook Pro 16\" Space Gray",
+    "price": 1999.00,
+    "image": "laptop.jpg",
+    "description": "Powerful laptop for professionals featuring the M2 Pro chip, 16GB RAM, and a Liquid Retina XDR display.",
+    "category": "Electronics",
+    "stock": 6
+  },
+  {
+    "id": 9,
+    "name": "Smart Watch Series 7",
+    "price": 249.00,
+    "image": "smartwatch.jpg",
+    "description": "Advanced smartwatch with heart rate monitoring, built-in GPS, and 50m water resistance.",
+    "category": "Electronics",
+    "stock": 18
+  },
+  {
+    "id": 10,
+    "name": "Wireless Over-Ear Headphones",
+    "price": 59.99,
+    "image": "headphones.jpg",
+    "description": "Comfortable wireless headphones with noise isolation and up to 20 hours of battery life.",
+    "category": "Electronics",
+    "stock": 0
+  },
+  {
+    "id": 11,
+    "name": "Men's Winter Jacket",
+    "price": 65.00,
+    "image": "jacket.jpg",
+    "description": "Warm, water-resistant winter coat with a comfortable fit, ideal for cold weather.",
+    "category": "Clothing",
+    "stock": 22
+  },
+  {
+    "id": 12,
+    "name": "Genuine Leather Wallet",
+    "price": 24.99,
+    "image": "wallet.jpg",
+    "description": "Slim genuine leather wallet with multiple card slots and a coin pocket.",
+    "category": "Clothing",
+    "stock": 40
+  }
+]

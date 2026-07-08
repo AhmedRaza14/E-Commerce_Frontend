@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
+import { img } from '../utils/helpers'
 
 export default function CartItem({ item, onRemove, onQuantityChange, onSaveForLater }) {
   const [qty, setQty] = useState(item.qty)
+  const maxQty = typeof item.stock === 'number' ? item.stock : 10
 
   useEffect(() => {
     setQty(item.qty)
@@ -10,7 +12,12 @@ export default function CartItem({ item, onRemove, onQuantityChange, onSaveForLa
   return (
     <div className="mb-4 flex flex-col justify-between rounded-lg border bg-white p-4 md:flex-row">
       <div className="flex gap-4">
-        <img src={item.image} alt={item.name} className="h-24 w-24 rounded border object-contain" />
+        <img
+          src={img(item.image)}
+          alt={item.name}
+          className="h-24 w-24 rounded border object-contain"
+          onError={(e) => { e.target.src = 'https://placehold.co/96x96/f7f7f7/999?text=Image' }}
+        />
 
         <div>
           <h3 className="text-lg font-semibold">{item.name}</h3>
@@ -51,12 +58,15 @@ export default function CartItem({ item, onRemove, onQuantityChange, onSaveForLa
           }}
           className="rounded border px-2 py-1"
         >
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((number) => (
+          {Array.from({ length: Math.max(1, maxQty) }, (_, i) => i + 1).map((number) => (
             <option key={number} value={number}>
               {number}
             </option>
           ))}
         </select>
+        {typeof item.stock === 'number' && (
+          <span className="text-xs text-gray-400">Only {item.stock} in stock</span>
+        )}
       </div>
     </div>
   )

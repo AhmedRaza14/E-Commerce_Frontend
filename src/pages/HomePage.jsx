@@ -8,10 +8,11 @@ import BlockItemsGroup from '../components/BlockItemsGroup'
 import BlockItemsGroup2 from '../components/BlockItemsGroup2'
 import SectionService from '../components/SectionService'
 import Newsletter from '../components/Newsletter'
+import ProductCard from '../components/ProductCard'
 import {
   heroCategories, dealProducts, homeOutdoorCategories,
   electronicsCategories, recommendedProducts, suppliersRegion,
-  initialCartItems,
+  initialCartItems, featuredProducts,
 } from '../data/products'
 import { img, formatPrice } from '../utils/helpers'
 import Flag from "react-world-flags";
@@ -43,6 +44,11 @@ function SectionHeader({ title, subtitle, action }) {
 // ── Home Page ─────────────────────────────────────────────────────────────────
 export default function HomePage() {
   const [cartCount] = useState(initialCartItems.length)
+
+  // Week 02: featured products loaded into local component state from
+  // src/data/products.json (via products.js). Rendered below as a
+  // dedicated "Featured Products" section with real Add to Cart buttons.
+  const [featured] = useState(featuredProducts)
 
   return (
     <div className="min-h-screen bg-bg-light">
@@ -214,6 +220,16 @@ export default function HomePage() {
 
   </div>
 </section>
+
+        {/* ── Featured Products (Week 02: from products.json via useState) ── */}
+        <section>
+          <SectionHeader title="Featured products" subtitle="Fresh picks, straight from our catalog" />
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            {featured.map((p) => (
+              <ProductCard key={p.id} product={p} mode="grid" />
+            ))}
+          </div>
+        </section>
 
         {/* ── Recommended Items ── */}
         <section>

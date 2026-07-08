@@ -24,10 +24,13 @@ export function CartProvider({ children }) {
   const addToCart = (product, qty = 1) => {
     setCartItems((prev) => {
       const existing = prev.find((item) => item.id === product.id)
+      const stock = typeof product.stock === 'number' ? product.stock : Infinity
 
       if (existing) {
+        // Never let the combined quantity exceed what's in stock
+        const nextQty = Math.min(existing.qty + qty, stock)
         return prev.map((item) =>
-          item.id === product.id ? { ...item, qty: item.qty + qty } : item
+          item.id === product.id ? { ...item, qty: nextQty, stock } : item
         )
       }
 
@@ -37,8 +40,9 @@ export function CartProvider({ children }) {
           id: product.id,
           name: product.name,
           price: product.price,
-          qty,
+          qty: Math.min(qty, stock),
           image: product.image,
+          stock,
           size: product.size || 'medium',
           color: product.color || 'blue',
           material: product.material || 'Plastic',
@@ -54,7 +58,13 @@ export function CartProvider({ children }) {
 
   const updateQuantity = (id, qty) => {
     setCartItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, qty: Number(qty) } : item))
+      prev.map((item) => {
+        if (item.id !== id) return item
+        const stock = typeof item.stock === 'number' ? item.stock : Infinity
+        // Never let the user set a quantity higher than what's in stock
+        const safeQty = Math.max(1, Math.min(Number(qty), stock))
+        return { ...item, qty: safeQty }
+      })
     )
   }
 

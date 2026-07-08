@@ -30,7 +30,9 @@ export default function BlockItemsGroup({ interiorProducts }) {
           <h1 className="w-full md:w-[130px] text-[20px] font-medium text-black">
             Home and outdoor
           </h1>
-          <button className="hidden md:block btn bg-white  px-3 p-2 rounded-lg">Source now</button>
+          <Link to="/products" className="hidden md:block btn bg-white px-3 p-2 rounded-lg text-center">
+            Source now
+          </Link>
         </div>
       </div>
       <div className="w-full max-w-[895px] flex md:grid md:grid-cols-[repeat(4,223px)] md:grid-rows-2 overflow-x-auto">

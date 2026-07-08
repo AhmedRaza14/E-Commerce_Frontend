@@ -94,9 +94,18 @@ export default function ProductDetailPage() {
 
           {/* Product Info */}
           <div className="bg-white rounded border border-border-col p-5">
-            {/* Stock */}
-            <span className="inline-flex items-center gap-1 text-success text-sm font-medium mb-2">
-              ✓ In stock
+            {/* Category badge */}
+            <span className="inline-block bg-primary-light text-primary text-xs font-medium px-2 py-1 rounded mb-2 mr-2">
+              {product.category}
+            </span>
+
+            {/* Stock status — driven by product.stock from products.json */}
+            <span
+              className={`inline-flex items-center gap-1 text-sm font-medium mb-2 ${
+                product.stock > 0 ? 'text-success' : 'text-danger'
+              }`}
+            >
+              {product.stock > 0 ? `✓ In stock (${product.stock} available)` : '✕ Out of stock'}
             </span>
 
             {/* Title */}
@@ -185,22 +194,32 @@ export default function ProductDetailPage() {
               <select
                 value={qty}
                 onChange={(e) => setQty(Number(e.target.value))}
-                className="rounded border border-border-col px-2 py-1.5 text-sm"
+                disabled={product.stock === 0}
+                className="rounded border border-border-col px-2 py-1.5 text-sm disabled:opacity-40"
               >
-                {[1, 2, 3, 4, 5].map((value) => (
+                {Array.from(
+                  { length: Math.max(1, Math.min(product.stock, 10)) },
+                  (_, i) => i + 1
+                ).map((value) => (
                   <option key={value} value={value}>
                     {value}
                   </option>
                 ))}
               </select>
+              {product.stock > 0 && (
+                <span className="text-xs text-text-muted">
+                  ({product.stock} available)
+                </span>
+              )}
             </div>
 
             <button
               onClick={() => addToCart(product, qty)}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
+              disabled={product.stock === 0}
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <ShoppingCart size={14} />
-              Add to cart
+              {product.stock === 0 ? 'Out of stock' : 'Add to cart'}
             </button>
 
             <button

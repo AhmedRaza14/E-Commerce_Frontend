@@ -6,11 +6,7 @@ A modern, fully responsive **eCommerce web application** built with **React**, *
 
 ## 🚀 Live Demo
 
-🔗 **https://muhammadhuzaifayousaf.github.io/ecommerce-frontend/**
-
-## 📖 Project Documentation
-
-📄 **https://drive.google.com/file/d/1g6lAi9o9RGVqysEF54cbjk7uEjh9v9Pd/**
+🔗 **https://e-commerce-frontend-liard-six.vercel.app/**
 
 ## ✨ Features
 
@@ -112,7 +108,7 @@ src/
 
 ```bash
 # Clone the repository
-git clone https://github.com/muhammadhuzaifayousaf/ecommerce-frontend.git
+git clone https://github.com/AhmedRaza14/E-Commerce_Frontend.git
 
 # Navigate into the project
 cd ecommerce-frontend
@@ -136,9 +132,8 @@ The built files will be in the `dist` folder, ready for deployment.
 
 ## 👨‍💻 Author
 
-**Muhammad Huzaifa Yousaf**  
-- GitHub: [muhammadhuzaifayousaf](https://github.com/muhammadhuzaifayousaf)  
-- LinkedIn: [Muhammad Huzaifa Yousaf](https://www.linkedin.com/in/muhammad-huzaifa-yousaf/)
+**Ahmed Raza**  
+- GitHub: [Ahmed Raza](https://github.com/AhmedRaza14)  
 
 ## 📄 License
 

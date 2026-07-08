@@ -1,11 +1,11 @@
 import { useState, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { LayoutGrid, List, SlidersHorizontal, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { LayoutGrid, List, SlidersHorizontal, ChevronLeft, ChevronRight, X, Search } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import FilterSidebar from '../components/FilterSidebar'
 import ProductCard from '../components/ProductCard'
-import { products, initialCartItems } from '../data/products'
+import { products, initialCartItems, sidebarCategories } from '../data/products'
 
 // ── Active filter chip ─────────────────────────────────────────────────────
 function FilterChip({ label, onRemove }) {
@@ -65,7 +65,12 @@ function Pagination({ currentPage, totalPages, onChange }) {
 // ── Product Listing Page ───────────────────────────────────────────────────
 export default function ProductListingPage() {
   const [searchParams] = useSearchParams()
-  const query = searchParams.get('q') || ''
+  const initialQuery = searchParams.get('q') || ''
+
+  // Week 02: live search bar + category dropdown. Both are plain state,
+  // read on every keystroke/selection — no page reload, no form submit.
+  const [searchTerm, setSearchTerm]       = useState(initialQuery)
+  const [categoryFilter, setCategoryFilter] = useState('All')
 
   const [viewMode, setViewMode]           = useState('grid')   // 'grid' | 'list'
   const [sortBy, setSortBy]               = useState('featured')
@@ -85,13 +90,18 @@ export default function ProductListingPage() {
 
   const ITEMS_PER_PAGE = 9
 
-  // ── Apply filters ──
+  // ── Apply filters (search bar + category dropdown + sidebar filters) ──
   const filtered = useMemo(() => {
     let list = [...products]
 
-    if (query) {
-      const q = query.toLowerCase()
+    // Search bar — filter by name, case-insensitive, using Array.filter()
+    if (searchTerm.trim()) {
+      const q = searchTerm.trim().toLowerCase()
       list = list.filter((p) => p.name.toLowerCase().includes(q))
+    }
+    // Category dropdown — filter by exact category match
+    if (categoryFilter !== 'All') {
+      list = list.filter((p) => p.category === categoryFilter)
     }
     if (filters.brands.length)
       list = list.filter((p) => filters.brands.includes(p.brand))
@@ -112,7 +122,7 @@ export default function ProductListingPage() {
     }
 
     return list
-  }, [query, filters, sortBy, verifiedOnly])
+  }, [searchTerm, categoryFilter, filters, sortBy, verifiedOnly])
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE))
   const paginated  = filtered.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
@@ -131,8 +141,11 @@ export default function ProductListingPage() {
     setFilters((prev) => ({ ...prev, [key]: prev[key].filter((v) => v !== val) }))
   }
 
-  const clearAll = () =>
+  const clearAll = () => {
     setFilters({ brands: [], features: [], categories: [], ratings: [], condition: 'Any', price: { min: 0, max: 999999 } })
+    setSearchTerm('')
+    setCategoryFilter('All')
+  }
 
   return (
     <div className="min-h-screen bg-bg-light">
@@ -168,12 +181,36 @@ export default function ProductListingPage() {
 
           {/* ── Main content ── */}
           <div className="flex-1 min-w-0">
+            {/* Search bar + Category dropdown (Week 02 requirement) */}
+            <div className="bg-white rounded border border-border-col p-3 flex flex-col sm:flex-row gap-3 mb-4">
+              <div className="relative flex-1">
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1) }}
+                  placeholder="Search products by name..."
+                  className="w-full border border-border-col rounded pl-9 pr-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+                />
+              </div>
+              <select
+                value={categoryFilter}
+                onChange={(e) => { setCategoryFilter(e.target.value); setCurrentPage(1) }}
+                className="border border-border-col rounded px-3 py-2 text-sm bg-white outline-none sm:w-56"
+              >
+                <option value="All">All categories</option>
+                {sidebarCategories.map((cat) => (
+                  <option key={cat.name} value={cat.name}>{cat.name}</option>
+                ))}
+              </select>
+            </div>
+
             {/* Toolbar */}
             <div className="bg-white rounded border border-border-col p-3 flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
               <div className="flex items-center gap-3 flex-1">
                 <span className="text-sm text-text-muted">
-                  <strong className="text-text-primary">12,911</strong> items in{' '}
-                  <strong className="text-text-primary">Mobile accessory</strong>
+                  <strong className="text-text-primary">{filtered.length}</strong> items
+                  {categoryFilter !== 'All' && <> in <strong className="text-text-primary">{categoryFilter}</strong></>}
                 </span>
                 <label className="flex items-center gap-1.5 text-sm text-text-secondary cursor-pointer ml-auto sm:ml-0">
                   <input
