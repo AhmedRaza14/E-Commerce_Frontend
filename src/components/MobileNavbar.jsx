@@ -35,6 +35,12 @@ export default function MobileNavbar({ cartCount = 0 }) {
 
         <Link to="/cart" className="relative rounded-lg p-2 text-text-primary hover:bg-bg-light">
           <ShoppingCart size={20} />
+          {/* Week 03 requirement: total cart item count shown as a badge */}
+          {cartCount > 0 && (
+            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-white">
+              {cartCount}
+            </span>
+          )}
         </Link>
       </div>
 

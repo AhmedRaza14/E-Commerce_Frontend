@@ -1,13 +1,18 @@
+// Week 03: order summary — subtotal, discount, tax, and total all derive
+// from the live cart items, so the total updates dynamically as items are
+// added, removed, or their quantity changes (no more hardcoded numbers).
 export default function CartSummary({ items }) {
+  const isEmpty = items.length === 0
 
   const subtotal = items.reduce(
     (sum, item) => sum + item.price * item.qty,
     0
   );
 
-  const discount = 60;
-
-  const tax = 14;
+  // Simple illustrative discount/tax rules, both proportional to the
+  // subtotal so they never show a value when the cart is empty.
+  const discount = subtotal > 100 ? subtotal * 0.1 : 0;
+  const tax = subtotal * 0.05;
 
   const total = subtotal - discount + tax;
 
@@ -22,10 +27,11 @@ export default function CartSummary({ items }) {
 
         <input
           placeholder="Add coupon"
-          className="border rounded-l px-3 py-2 flex-1"
+          disabled={isEmpty}
+          className="border rounded-l px-3 py-2 flex-1 disabled:bg-gray-50"
         />
 
-        <button className="bg-blue-600 text-white px-4 rounded-r">
+        <button disabled={isEmpty} className="bg-blue-600 text-white px-4 rounded-r disabled:opacity-40">
           Apply
         </button>
 
@@ -60,7 +66,10 @@ export default function CartSummary({ items }) {
 
       </div>
 
-      <button className="w-full mt-6 bg-green-600 hover:bg-green-700 text-white py-3 rounded">
+      <button
+        disabled={isEmpty}
+        className="w-full mt-6 bg-green-600 hover:bg-green-700 text-white py-3 rounded disabled:cursor-not-allowed disabled:opacity-40"
+      >
         Checkout
       </button>
 

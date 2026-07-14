@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ShoppingCart } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import CartItem from '../components/CartItem'
@@ -12,8 +13,11 @@ import { img } from '../utils/helpers'
 import { products } from '../data/products'
 
 export default function CartPage() {
+  // Cart state comes from Context (see src/context/CartContext.jsx), which
+  // also persists everything to localStorage so the cart survives a refresh.
   const { cartItems, removeFromCart, updateQuantity, clearCart, addToCart } = useCart()
   const [saved, setSaved] = useState(initialSavedProducts)
+  const isEmpty = cartItems.length === 0
 
   const handleRemove = (id) => removeFromCart(id)
   const handleQuantityChange = (id, qty) => updateQuantity(id, qty)
@@ -40,11 +44,20 @@ export default function CartPage() {
 
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="lg:col-span-2">
-              {cartItems.length === 0 ? (
-                <div className="rounded-lg border bg-white p-8 text-center text-gray-500">
-                  <p className="mb-3 text-lg font-medium">Your cart is empty.</p>
-                  <Link to="/products" className="text-sm font-medium text-blue-600 hover:underline">
-                    Continue shopping
+              {isEmpty ? (
+                // Empty-cart state: clearly different from a populated cart —
+                // an icon, a friendly message, and a direct link back to shop.
+                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed bg-white p-16 text-center text-gray-500">
+                  <ShoppingCart size={48} className="mb-4 text-gray-300" />
+                  <p className="mb-1 text-lg font-semibold text-gray-700">Your cart is empty</p>
+                  <p className="mb-5 text-sm text-gray-500">
+                    Looks like you haven't added anything yet. Let's fix that!
+                  </p>
+                  <Link
+                    to="/products"
+                    className="rounded bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                  >
+                    Browse products
                   </Link>
                 </div>
               ) : (
@@ -59,22 +72,25 @@ export default function CartPage() {
                 ))
               )}
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <Link to="/products" className="rounded bg-blue-600 px-5 py-2 text-white">
-                  Back to shop
-                </Link>
+              {!isEmpty && (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  <Link to="/products" className="rounded bg-blue-600 px-5 py-2 text-white">
+                    Back to shop
+                  </Link>
 
-                <button
-                  onClick={handleClearCart}
-                  className="rounded border px-5 py-2 text-red-500"
-                  disabled={cartItems.length === 0}
-                >
-                  Remove all
-                </button>
-              </div>
+                  <button
+                    onClick={handleClearCart}
+                    className="rounded border px-5 py-2 text-red-500"
+                  >
+                    Remove all
+                  </button>
+                </div>
+              )}
             </div>
 
-            <CartSummary items={cartItems} />
+            {/* Order summary is only meaningful once there's something to
+                summarize, so it's hidden entirely on an empty cart. */}
+            {!isEmpty && <CartSummary items={cartItems} />}
           </div>
 
           <ServiceFeatures />
