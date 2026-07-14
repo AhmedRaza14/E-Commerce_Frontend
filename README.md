@@ -1,8 +1,8 @@
 # 🛒 React eCommerce Frontend (Static)
 
-A modern, fully responsive **eCommerce web application** built with **React**, **Vite**, and **Tailwind CSS**. This project delivers a professional online shopping experience with a clean UI, reusable components, product browsing, shopping cart, and mobile‑first navigation – all powered by **static data** and **client‑side routing**.
+A modern, responsive eCommerce web application built with React, Vite, and Tailwind CSS. This project showcases a professional online shopping experience featuring a clean UI, reusable components, product browsing, shopping cart functionality, and mobile-first responsive design – powered by static data and client-side routing.
 
-> **Note:** This is a frontend‑only showcase. All product data, cart items, and user interactions are simulated with local state and mock data. No backend or database is required.
+> **Note:** This is a frontend-only showcase intended for learning and demonstration purposes. All product data, cart items, and user interactions are simulated using local state and mock data. No backend or database is required.
 
 ## 🚀 Live Demo
 
@@ -10,21 +10,21 @@ A modern, fully responsive **eCommerce web application** built with **React**, *
 
 ## ✨ Features
 
-* **Fully responsive layout** – optimised for desktop, tablet, and mobile
-* **Two separate navigation components:**
-  - `Navbar.jsx` – desktop navigation with language/country dropdowns and category links
-  - `MobileNavbar.jsx` – mobile header, search bar, category chips, and a side drawer with full menu
-* **Product listing** with category filtering and search
-* **Product detail page** with image gallery and description
-* **Shopping cart** with quantity management and total calculation (using `CartContext`)
-* **Save for later** (wishlist) functionality
-* **Deals and offers** section with countdown timer
-* **Home & Outdoor** and **Consumer Electronics** sections
-* **Supplier inquiry** banner with contact form
-* **Regional suppliers** section with country flags
-* **Reusable components** – `ProductCard`, `CartItem`, `FilterSidebar`, `StarRating`, etc.
-* **Client‑side routing** with React Router
-* **Static mock data** – no backend needed
+* Fully responsive layout optimized for desktop, tablet, and mobile devices
+* Two separate navigation components:
+  - `Navbar.jsx` — Desktop navigation with language/country dropdowns and category links
+  - `MobileNavbar.jsx` — Mobile header, search bar, category chips, and side drawer with full menu
+* Product listing with category filtering and search functionality
+* Product detail pages with image gallery and descriptions
+* Shopping cart with quantity management and automatic total calculations (using CartContext)
+* Save for later (wishlist) functionality
+* Deals and offers section with countdown timer
+* Home & Outdoor and Consumer Electronics product sections
+* Supplier inquiry banner with contact form
+* Regional suppliers section with country flags
+* Reusable components including ProductCard, CartItem, FilterSidebar, StarRating, and more
+* Client-side routing with React Router for seamless navigation
+* Static mock data – no backend server required
 
 ## 📄 Pages & Routes
 
@@ -35,74 +35,77 @@ A modern, fully responsive **eCommerce web application** built with **React**, *
 | Product Details     | `/products/:id`   |
 | Shopping Cart       | `/cart`           |
 
-## 🛠️ Tech Stack
+## 🛠 Tech Stack
 
-* **React 18** – UI library
-* **Vite** – build tool and dev server
-* **Tailwind CSS** – utility‑first styling
-* **React Router DOM** – client‑side routing
-* **Lucide React** – icon library
-* **React World Flags** – flag emoji support (or custom emoji fallback)
-* **Context API** – global state for cart
-* **GitHub Pages** – deployment
+* React 18 — Modern UI library for building user interfaces
+* Vite — Lightning-fast build tool and development server
+* Tailwind CSS — Utility-first styling framework for rapid UI development
+* React Router DOM — Client-side routing library
+* Lucide React — Lightweight icon library
+* React World Flags — Country flag display support
+* Context API — Global state management for the shopping cart
+* GitHub Pages — Platform for hosting and deployment
 
 ## 📁 Project Structure
 
 ```
 src/
 ├── components/
-│   ├── Navbar.jsx           # Desktop navigation (top bar + main header)
-│   ├── MobileNavbar.jsx     # Mobile header, search, chips, and drawer
-│   ├── Drawer.mobile.jsx    # (Deprecated) – now integrated into MobileNavbar
-│   ├── BlockItemsGroup.jsx
-│   ├── BlockItemsGroup2.jsx
-│   ├── CartItem.jsx
-│   ├── CartSummary.jsx
-│   ├── DiscountBanner.jsx
-│   ├── FilterSidebar.jsx
-│   ├── Footer.jsx
-│   ├── Newsletter.jsx
-│   ├── ProductCard.jsx
-│   ├── SalesSection.jsx
-│   ├── SavedProducts.jsx
-│   ├── SectionCountry.jsx
-│   ├── SectionService.jsx
-│   ├── ServiceFeatures.jsx
-│   └── StarRating.jsx
+│   ├── Navbar.jsx           # Desktop navigation component
+│   ├── MobileNavbar.jsx     # Mobile navigation with drawer
+│   ├── Drawer.mobile.jsx    # Legacy mobile drawer component
+│   ├── BlockItemsGroup.jsx  # Product block component
+│   ├── BlockItemsGroup2.jsx # Alternative product block
+│   ├── CartItem.jsx         # Individual cart item display
+│   ├── CartSummary.jsx      # Shopping cart overview component
+│   ├── DiscountBanner.jsx   # Promotional banner
+│   ├── FilterSidebar.jsx    # Product filtering UI
+│   ├── Footer.jsx           # Site footer
+│   ├── Newsletter.jsx       # Newsletter subscription form
+│   ├── ProductCard.jsx      # Product display card
+│   ├── SalesSection.jsx     # Special offers section
+│   ├── SavedProducts.jsx    # Wishlist/saved items
+│   ├── SectionCountry.jsx   # Regional suppliers section
+│   ├── SectionService.jsx   # Services overview
+│   ├── ServiceFeatures.jsx  # Features highlights
+│   └── StarRating.jsx       # Star rating component
 ├── context/
-│   └── CartContext.jsx      # Cart state provider
+│   └── CartContext.jsx      # Cart state management provider
 ├── data/
-│   ├── cartData.js          # Mock cart items
-│   └── products.js          # Mock product catalogue
+│   ├── cartData.js          # Mock cart items data
+│   └── products.js          # Mock product catalog data
 ├── pages/
-│   ├── CartPage.jsx
-│   ├── HomePage.jsx
-│   ├── ProductDetailPage.jsx
-│   └── ProductListingPage.jsx
-├── App.jsx
-├── main.jsx
-└── index.css
+│   ├── CartPage.jsx         # Shopping cart page
+│   ├── HomePage.jsx         # Homepage component
+│   ├── ProductDetailPage.jsx # Product details page
+│   └── ProductListingPage.jsx # Product listing page
+├── App.jsx                  # Main application component
+├── main.jsx                 # Application entry point
+└── index.css                # Global styles
 ```
 
 ## 🧩 Key Components
 
 ### `Navbar.jsx`
-- Desktop‑only navigation (visible on `md:` breakpoint and above)
-- Top bar: language dropdown, country dropdown (with flag emojis), and static category links
+Desktop-only navigation component visible on breakpoints at md: and above
+- Top bar: language dropdown, country dropdown with flag emojis, and category links
 - Main bar: brand logo, search bar, and action icons (Profile, Messages, Orders, Cart with badge)
 
 ### `MobileNavbar.jsx`
-- Mobile‑only navigation (visible below `md:`)
-- Header: back button (on sub‑pages) or hamburger menu (on home), brand, cart and profile icons
-- Full‑screen search bar
+Mobile-first navigation component visible below md: breakpoint
+- Header: back button (on sub-pages) or hamburger menu (on home), brand logo, cart, and profile icons
+- Full-screen search bar for easy product discovery
 - Scrollable category chips for quick filtering
-- Side drawer with user profile, main menu, support links, and legal footer
+- Side drawer with user profile section, main menu, support links, and legal footer
 
 ### `CartContext.jsx`
-- Provides `cartItems`, `addToCart`, `removeFromCart`, `updateQuantity`, `clearCart`, and total calculations
+Global state provider for shopping cart functionality
+- Provides: `cartItems`, `addToCart`, `removeFromCart`, `updateQuantity`, `clearCart`
+- Includes automatic total calculations and quantity management
 
 ### `ProductCard.jsx`
-- Displays product image, name, price, rating, and “Add to Cart” / “Save” buttons
+Reusable product display component
+- Shows product image, name, price, star rating, and action buttons ("Add to Cart" and "Save")
 
 ## ⚙️ Installation & Setup
 
@@ -110,37 +113,36 @@ src/
 # Clone the repository
 git clone https://github.com/AhmedRaza14/E-Commerce_Frontend.git
 
-# Navigate into the project
+# Navigate into the project directory
 cd ecommerce-frontend
 
-# Install dependencies
+# Install all required dependencies
 npm install
 
 # Start the development server
 npm run dev
 ```
 
-The app will be available at `http://localhost:5173`.
+The application will be available at `http://localhost:5173` by default.
 
-## 📦 Building for Production
+## 📦 Build for Production
 
 ```bash
+# Build the optimized production bundle
 npm run build
 ```
 
-The built files will be in the `dist` folder, ready for deployment.
+The built files will be generated in the `dist` folder, ready for deployment to hosting platforms.
 
-## 👨‍💻 Author
+## 👨💻 Author
 
-**Ahmed Raza**  
-- GitHub: [Ahmed Raza](https://github.com/AhmedRaza14)  
+**Ahmed Raza**
+- GitHub: [Ahmed Raza](https://github.com/AhmedRaza14)
 
 ## 📄 License
 
-This project was created for **learning and educational purposes**. Feel free to use it as a reference for your own projects.
-
----
+This project is created for **learning and educational purposes**. Feel free to fork, modify, and use it as a reference for your own projects.
 
 ## ⭐ Support
 
-If you found this project helpful, please consider giving it a ⭐ on GitHub!
+If you found this project helpful, please consider giving it a ⭐ on [GitHub](https://github.com/AhmedRaza14/E-Commerce_Frontend)!
