@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { ChevronDown, Menu, MessageSquare, Heart, Search, ShoppingBag, ShoppingCart, User } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { ChevronDown, Menu, MessageSquare, Heart, Search, ShoppingBag, ShoppingCart, User, CheckCircle } from 'lucide-react'
 import MobileNavbar from './MobileNavbar'
 import { useCart } from '../context/CartContext'
 
@@ -8,7 +8,36 @@ export default function Navbar({ cartCount: cartCountProp }) {
   const { cartCount: cartCountFromContext } = useCart()
   const cartCount = cartCountProp ?? cartCountFromContext
   const [search, setSearch] = useState('')
+  const [hasViewedCart, setHasViewedCart] = useState(false)
   const navigate = useNavigate()
+  const location = useLocation()
+  const isCartPage = location.pathname === '/cart'
+  const showCartBadge = cartCount > 0 && !isCartPage
+  const showCartToast = cartCount > 0 && !hasViewedCart && !isCartPage
+
+  // Track when user views the cart page to dismiss notifications
+  useEffect(() => {
+    const handleCartView = () => setHasViewedCart(true)
+
+    window.addEventListener('cart-notification-viewed', handleCartView)
+
+    return () => window.removeEventListener('cart-notification-viewed', handleCartView)
+  }, [])
+
+  useEffect(() => {
+    if (isCartPage) {
+      setHasViewedCart(true)
+      return
+    }
+
+    if (showCartToast) {
+      const timer = window.setTimeout(() => {
+        setHasViewedCart(true)
+      }, 3000)
+
+      return () => window.clearTimeout(timer)
+    }
+  }, [isCartPage, showCartToast])
 
   const handleSearch = (e) => {
     e.preventDefault()
@@ -16,6 +45,10 @@ export default function Navbar({ cartCount: cartCountProp }) {
       navigate(`/products?q=${encodeURIComponent(search.trim())}`)
       setSearch('')
     }
+  }
+
+  const handleCartClick = () => {
+    setHasViewedCart(false)
   }
 
   return (
@@ -56,7 +89,7 @@ export default function Navbar({ cartCount: cartCountProp }) {
             <NavIcon icon={<User size={20} />} label="Profile" />
             <NavIcon icon={<MessageSquare size={20} />} label="Message" />
             <NavIcon icon={<Heart size={20} />} label="Orders" />
-            <NavIcon icon={<ShoppingCart size={20} />} label="My cart" to="/cart" badge={cartCount} />
+            <NavIcon icon={<ShoppingCart size={20} />} label="My cart" to="/cart" badge={showCartBadge ? cartCount : 0} />
           </div>
         </div>
 
@@ -80,7 +113,15 @@ export default function Navbar({ cartCount: cartCountProp }) {
         </div>
       </header>
 
-      <MobileNavbar cartCount={cartCount} />
+      <MobileNavbar cartCount={cartCount} onCartView={() => setHasViewedCart(false)} />
+
+      {/* Toast notification for successful cart additions */}
+      {/* {showCartToast && (
+        <div className="fixed bottom-5 right-5 z-50 bg-success text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3 animate-pulse">
+          <CheckCircle size={20} />
+          <span className="font-medium">Item added to cart!</span>
+        </div>
+      )} */}
     </>
   )
 }

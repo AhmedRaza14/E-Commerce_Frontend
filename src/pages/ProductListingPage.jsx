@@ -149,7 +149,7 @@ export default function ProductListingPage() {
 
   return (
     <div className="min-h-screen bg-bg-light">
-      <Navbar cartCount={initialCartItems.length} />
+      <Navbar />
 
       {/* Breadcrumb */}
       <div className="max-w-7xl mx-auto px-4 py-3 text-sm text-text-muted">

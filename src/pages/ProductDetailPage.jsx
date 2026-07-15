@@ -1,12 +1,31 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
-import { Heart, ShoppingCart, Star, Shield, Globe, ChevronLeft } from 'lucide-react'
+import { Heart, ShoppingCart, Star, Shield, Globe, ChevronLeft, CheckCircle } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import StarRating from '../components/StarRating'
 import { useCart } from '../context/CartContext'
 import { products, initialCartItems } from '../data/products'
 import { img, formatPrice } from '../utils/helpers'
+
+// ─── Week 03: Toast notification for product detail page ─────────────────────
+const Toast = () => {
+  useEffect(() => {
+    // Auto-dismiss after 3 seconds
+    const timer = setTimeout(() => {
+      window.dispatchEvent(new CustomEvent('cart-notification-viewed'))
+    }, 3000)
+
+    return () => clearTimeout(timer)
+  }, [])
+
+  // return (
+  //   <div className="fixed bottom-5 right-5 z-50 bg-success text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3 animate-pulse">
+  //     <CheckCircle size={20} />
+  //     <span className="font-medium">Item added to cart!</span>
+  //   </div>
+  // )
+}
 
 // Price tier table from the Figma design
 const priceTiers = [
@@ -34,15 +53,25 @@ export default function ProductDetailPage() {
   const [activeTab,     setActiveTab]     = useState('description')
   const [wishlisted,    setWishlisted]    = useState(false)
   const [qty,           setQty]           = useState(1)
+  const [showToast,     setShowToast]     = useState(false)
 
   // Thumbnail images — use the same image for all (user replaces with actual thumbnails)
   const thumbImages = Array(6).fill(product.image)
 
   const tabs = ['description', 'reviews', 'shipping', 'about seller']
 
+  // Handle add to cart with toast notification
+  const handleAddToCart = (productQty) => {
+    addToCart(product, productQty)
+    setShowToast(true)
+  }
+
   return (
     <div className="min-h-screen bg-bg-light">
-      <Navbar cartCount={initialCartItems.length} />
+      <Navbar />
+
+      {/* Toast notification */}
+      {showToast && <Toast />}
 
       {/* Breadcrumb */}
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-1 text-sm text-text-muted flex-wrap">
@@ -214,7 +243,7 @@ export default function ProductDetailPage() {
             </div>
 
             <button
-              onClick={() => addToCart(product, qty)}
+              onClick={() => handleAddToCart(qty)}
               disabled={product.stock === 0}
               className="mt-3 flex w-full items-center justify-center gap-2 rounded bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark disabled:opacity-40 disabled:cursor-not-allowed"
             >

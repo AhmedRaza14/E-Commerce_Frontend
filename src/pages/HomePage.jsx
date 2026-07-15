@@ -12,7 +12,7 @@ import ProductCard from '../components/ProductCard'
 import {
   heroCategories, dealProducts, homeOutdoorCategories,
   electronicsCategories, recommendedProducts, suppliersRegion,
-  initialCartItems, featuredProducts,
+  featuredProducts,
 } from '../data/products'
 import { img, formatPrice } from '../utils/helpers'
 import Flag from "react-world-flags";
@@ -43,8 +43,6 @@ function SectionHeader({ title, subtitle, action }) {
 
 // ── Home Page ─────────────────────────────────────────────────────────────────
 export default function HomePage() {
-  const [cartCount] = useState(initialCartItems.length)
-
   // Week 02: featured products loaded into local component state from
   // src/data/products.json (via products.js). Rendered below as a
   // dedicated "Featured Products" section with real Add to Cart buttons.
@@ -52,7 +50,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-bg-light">
-      <Navbar cartCount={cartCount} />
+      <Navbar />
 
       <main className="max-w-7xl mx-auto px-4 py-6 space-y-8">
 

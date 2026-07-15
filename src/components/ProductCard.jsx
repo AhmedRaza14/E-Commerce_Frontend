@@ -1,4 +1,5 @@
-import { Heart } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { Heart, CheckCircle } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import StarRating from './StarRating'
 import { useCart } from '../context/CartContext'
@@ -137,14 +138,43 @@ function ListCard({ product, onWishlist, wishlisted, onAddToCart }) {
   )
 }
 
+// ─── Week 03: Toast layout component ────────────────────────────────────────
+const Toast = () => {
+  useEffect(() => {
+    // Auto-dismiss after 3 seconds
+    const timer = setTimeout(() => {
+      window.dispatchEvent(new CustomEvent('cart-notification-viewed'))
+    }, 3000)
+
+    return () => clearTimeout(timer)
+  }, [])
+
+  // return (
+  //   // <div className="fixed bottom-5 right-5 z-50 bg-success text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3 animate-pulse">
+  //   //   <CheckCircle size={20} />
+  //   //   <span className="font-medium">Item added to cart!</span>
+  //   // </div>
+  // )
+}
+
 // ── Main export ────────────────────────────────────────────────────────────
 export default function ProductCard({ product, mode = 'grid', wishlistIds = [], onWishlist = () => {} }) {
   const { addToCart } = useCart()
   const wishlisted = wishlistIds.includes(product.id)
+  const [showToast, setShowToast] = useState(false)
 
-  const handleAddToCart = () => addToCart(product)
+  const handleAddToCart = () => {
+    addToCart(product)
+    setShowToast(true)
+  }
 
-  return mode === 'grid'
-    ? <GridCard product={product} onWishlist={onWishlist} wishlisted={wishlisted} onAddToCart={handleAddToCart} />
-    : <ListCard product={product} onWishlist={onWishlist} wishlisted={wishlisted} onAddToCart={handleAddToCart} />
+  return (
+    <>
+      {showToast && <Toast />}
+      {mode === 'grid'
+        ? <GridCard product={product} onWishlist={onWishlist} wishlisted={wishlisted} onAddToCart={handleAddToCart} />
+        : <ListCard product={product} onWishlist={onWishlist} wishlisted={wishlisted} onAddToCart={handleAddToCart} />
+      }
+    </>
+  )
 }
