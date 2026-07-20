@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { ChevronDown, Menu, MessageSquare, Heart, Search, ShoppingBag, ShoppingCart, User, CheckCircle } from 'lucide-react'
+import { ChevronDown, Menu, MessageSquare, Heart, Search, ShoppingBag, ShoppingCart, User, CheckCircle, LogOut, LogIn } from 'lucide-react'
 import MobileNavbar from './MobileNavbar'
 import { useCart } from '../context/CartContext'
+import { useAuth } from '../context/AuthContext'
 
 export default function Navbar({ cartCount: cartCountProp }) {
   const { cartCount: cartCountFromContext } = useCart()
+  const { currentUser, logout } = useAuth()
   const cartCount = cartCountProp ?? cartCountFromContext
   const [search, setSearch] = useState('')
   const [hasViewedCart, setHasViewedCart] = useState(false)
@@ -14,6 +16,11 @@ export default function Navbar({ cartCount: cartCountProp }) {
   const isCartPage = location.pathname === '/cart'
   const showCartBadge = cartCount > 0 && !isCartPage
   const showCartToast = cartCount > 0 && !hasViewedCart && !isCartPage
+
+  const handleLogout = () => {
+    logout()
+    navigate('/login')
+  }
 
   // Track when user views the cart page to dismiss notifications
   useEffect(() => {
@@ -54,7 +61,7 @@ export default function Navbar({ cartCount: cartCountProp }) {
   return (
     <>
       <header className="hidden bg-white shadow-sm border-b border-border-col md:block">
-        <div className="mx-auto flex max-w-[1180px] flex-col gap-4 px-4 py-4 md:flex-row md:items-center md:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[1180px] flex-row items-center gap-4 px-4 py-4 md:items-center md:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-2 shrink-0">
             <span className="rounded-lg bg-primary p-2 text-white">
               <ShoppingBag size={20} />
@@ -86,10 +93,26 @@ export default function Navbar({ cartCount: cartCountProp }) {
           </form>
 
           <div className="hidden items-center gap-5 lg:flex shrink-0">
-            <NavIcon icon={<User size={20} />} label="Profile" />
+            {currentUser && (
+              <div className="flex items-center gap-1.5 text-sm text-text-primary border-r border-border-col pr-4">
+                <User size={18} className="text-primary" />
+                <span className="font-semibold max-w-[120px] truncate">{currentUser}</span>
+              </div>
+            )}
             <NavIcon icon={<MessageSquare size={20} />} label="Message" />
             <NavIcon icon={<Heart size={20} />} label="Orders" />
             <NavIcon icon={<ShoppingCart size={20} />} label="My cart" to="/cart" badge={showCartBadge ? cartCount : 0} />
+            {currentUser ? (
+              <button
+                onClick={handleLogout}
+                className="relative flex flex-col items-center gap-1 text-xs text-text-muted hover:text-danger transition-colors cursor-pointer"
+              >
+                <LogOut size={20} className="text-text-muted" />
+                <span>Logout</span>
+              </button>
+            ) : (
+              <NavIcon icon={<LogIn size={20} />} label="Login" to="/login" />
+            )}
           </div>
         </div>
 

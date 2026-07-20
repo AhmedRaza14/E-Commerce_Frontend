@@ -1,6 +1,7 @@
-import { Home, LayoutGrid, Heart, ShoppingBag, Globe, Phone, Info, X } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Home, LayoutGrid, Heart, ShoppingBag, Globe, Phone, Info, X, User } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
 import { img } from '../utils/helpers'
+import { useAuth } from '../context/AuthContext'
 
 const menuGroups = [
   [
@@ -17,6 +18,14 @@ const menuGroups = [
 ]
 
 export default function DrawerMobile({ isOpen = false, onClose }) {
+  const { currentUser, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = () => {
+    logout()
+    navigate('/login')
+  }
+
   return (
     <div className={`fixed inset-0 z-50 transition-all duration-300 ${isOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}>
       <div
@@ -37,19 +46,34 @@ export default function DrawerMobile({ isOpen = false, onClose }) {
 
         {/* Avatar + Sign up / Login */}
         <div className="flex items-center gap-3 border-b border-border-col bg-bg-light px-4 py-4">
-          <img
-            src={img('pic1.jpg')}
-            alt="User avatar"
-            className="h-12 w-12 rounded-full border border-white object-cover shadow-sm"
-            onError={(e) => { e.target.src = 'https://placehold.co/48x48' }}
-          />
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-light text-primary border border-white shadow-sm shrink-0">
+            <User size={20} />
+          </div>
           <div className="text-sm">
-            <p className="text-text-muted">Welcome!</p>
-            <p className="font-semibold text-text-primary">
-              <Link to="/products" onClick={onClose} className="hover:text-primary">Sign up</Link>
-              <span className="mx-1.5 text-text-muted">|</span>
-              <Link to="/products" onClick={onClose} className="hover:text-primary">Login</Link>
-            </p>
+            {currentUser ? (
+              <>
+                <p className="text-text-muted text-xs">Welcome back,</p>
+                <p className="font-bold text-text-primary">{currentUser}</p>
+                <button
+                  onClick={() => {
+                    onClose()
+                    handleLogout()
+                  }}
+                  className="text-xs text-danger font-semibold hover:underline mt-1 block"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="text-text-muted text-xs">Welcome!</p>
+                <p className="font-semibold text-text-primary mt-0.5">
+                  <Link to="/signup" onClick={onClose} className="hover:text-primary">Sign up</Link>
+                  <span className="mx-1.5 text-text-muted">|</span>
+                  <Link to="/login" onClick={onClose} className="hover:text-primary">Login</Link>
+                </p>
+              </>
+            )}
           </div>
         </div>
 

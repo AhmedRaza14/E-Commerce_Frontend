@@ -61,13 +61,21 @@ export default function Footer() {
             <div key={col.title}>
               <h4 className="font-semibold text-text-primary mb-3 text-sm">{col.title}</h4>
               <ul className="space-y-2">
-                {col.links.map((link) => (
-                  <li key={link}>
-                    <Link to="/" className="text-sm text-text-muted hover:text-primary transition-colors">
-                      {link}
-                    </Link>
-                  </li>
-                ))}
+                {col.links.map((link) => {
+                  let toPath = '/'
+                  if (link === 'Login') toPath = '/login'
+                  else if (link === 'Register') toPath = '/signup'
+                  else if (link === 'My Orders') toPath = '/cart'
+                  else if (link === 'Categories') toPath = '/products'
+                  
+                  return (
+                    <li key={link}>
+                      <Link to={toPath} className="text-sm text-text-muted hover:text-primary transition-colors">
+                        {link}
+                      </Link>
+                    </li>
+                  )
+                })}
               </ul>
             </div>
           ))}

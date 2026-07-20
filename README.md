@@ -12,19 +12,20 @@ A modern, responsive eCommerce web application built with React, Vite, and Tailw
 
 * Fully responsive layout optimized for desktop, tablet, and mobile devices
 * Two separate navigation components:
-  - `Navbar.jsx` — Desktop navigation with language/country dropdowns and category links
+  - `Navbar.jsx` — Desktop navigation with language dropdowns, category links, separate logged-in user name display, and interchangeable Login/Logout action icons
   - `MobileNavbar.jsx` — Mobile header, search bar, category chips, and side drawer with full menu
+* **Global Session Authentication (`AuthContext.jsx`)** — Manages active session details using `sessionStorage` (clears when the session/tab closes). Supporst local email/password registration lookup, mock Google login, and mock Facebook login.
+* **Modern Form Validation** — Real-time validation for login, signup, and shipping details. Includes invalid field red-border highlights, error text blocks, and auto-clearing of error feedback on user key inputs.
+* **Interactive Checkout Page (`CheckoutPage.jsx`)** — Dynamic calculations of subtotal, sales tax (5%), automatic 10% discount for orders > $100, and final total based on Cart items.
+* **Animated Success Tick Modal** — Displays a satisfying, high-fidelity SVG animated drawing checkmark circle overlay confirming "Payment Received" on checkout completion.
 * Product listing with category filtering and search functionality
 * Product detail pages with image gallery and descriptions
 * Shopping cart with quantity management and automatic total calculations (using CartContext)
 * Save for later (wishlist) functionality
 * Deals and offers section with countdown timer
 * Home & Outdoor and Consumer Electronics product sections
-* Supplier inquiry banner with contact form
-* Regional suppliers section with country flags
 * Reusable components including ProductCard, CartItem, FilterSidebar, StarRating, and more
 * Client-side routing with React Router for seamless navigation
-* Static mock data – no backend server required
 
 ## 📄 Pages & Routes
 
@@ -34,6 +35,9 @@ A modern, responsive eCommerce web application built with React, Vite, and Tailw
 | Product Listing     | `/products`       |
 | Product Details     | `/products/:id`   |
 | Shopping Cart       | `/cart`           |
+| User Login          | `/login`          |
+| User Signup         | `/signup`         |
+| Secure Checkout     | `/checkout`       |
 
 ## 🛠 Tech Stack
 
@@ -43,7 +47,7 @@ A modern, responsive eCommerce web application built with React, Vite, and Tailw
 * React Router DOM — Client-side routing library
 * Lucide React — Lightweight icon library
 * React World Flags — Country flag display support
-* Context API — Global state management for the shopping cart
+* Context API — Global state management for shopping cart and authentication
 * GitHub Pages — Platform for hosting and deployment
 
 ## 📁 Project Structure
@@ -51,7 +55,7 @@ A modern, responsive eCommerce web application built with React, Vite, and Tailw
 ```
 src/
 ├── components/
-│   ├── Navbar.jsx           # Desktop navigation component
+│   ├── Navbar.jsx           # Desktop navigation with authentication states
 │   ├── MobileNavbar.jsx     # Mobile navigation with drawer
 │   ├── Drawer.mobile.jsx    # Legacy mobile drawer component
 │   ├── BlockItemsGroup.jsx  # Product block component
@@ -70,17 +74,21 @@ src/
 │   ├── ServiceFeatures.jsx  # Features highlights
 │   └── StarRating.jsx       # Star rating component
 ├── context/
-│   └── CartContext.jsx      # Cart state management provider
+│   ├── CartContext.jsx      # Cart state management provider
+│   └── AuthContext.jsx      # Session-based login/signup state provider
 ├── data/
 │   ├── cartData.js          # Mock cart items data
 │   └── products.js          # Mock product catalog data
 ├── pages/
-│   ├── CartPage.jsx         # Shopping cart page
 │   ├── HomePage.jsx         # Homepage component
+│   ├── ProductListingPage.jsx # Product listing page
 │   ├── ProductDetailPage.jsx # Product details page
-│   └── ProductListingPage.jsx # Product listing page
-├── App.jsx                  # Main application component
-├── main.jsx                 # Application entry point
+│   ├── CartPage.jsx         # Shopping cart page
+│   ├── LoginPage.jsx        # Login page with validation and Google/Facebook links
+│   ├── SignupPage.jsx       # Signup page with validation
+│   └── CheckoutPage.jsx     # Secure Checkout page with animated tick modal
+├── App.jsx                  # Main application component with page routes
+├── main.jsx                 # Application entry point wrapped in providers
 └── index.css                # Global styles
 ```
 
@@ -88,15 +96,14 @@ src/
 
 ### `Navbar.jsx`
 Desktop-only navigation component visible on breakpoints at md: and above
-- Top bar: language dropdown, country dropdown with flag emojis, and category links
-- Main bar: brand logo, search bar, and action icons (Profile, Messages, Orders, Cart with badge)
+- Top bar: language dropdown, country dropdown with flags, and category links
+- Main bar: brand logo, search bar, and action icons (Message, Orders, Cart, and interchangeable Login/Logout action)
+- Conditionally shows the logged-in username separately on the left side of the icons group.
 
-### `MobileNavbar.jsx`
-Mobile-first navigation component visible below md: breakpoint
-- Header: back button (on sub-pages) or hamburger menu (on home), brand logo, cart, and profile icons
-- Full-screen search bar for easy product discovery
-- Scrollable category chips for quick filtering
-- Side drawer with user profile section, main menu, support links, and legal footer
+### `AuthContext.jsx`
+Global state provider for authentication state
+- Persists username in `sessionStorage` under `ecommerce-current-user` and registrations under `ecommerce-registered-users`.
+- Provides `currentUser`, `login(email, password)`, `registerUser(name, email, password)`, and `logout()`.
 
 ### `CartContext.jsx`
 Global state provider for shopping cart functionality

@@ -1,6 +1,8 @@
 // Week 03: order summary — subtotal, discount, tax, and total all derive
 // from the live cart items, so the total updates dynamically as items are
 // added, removed, or their quantity changes (no more hardcoded numbers).
+import { Link } from 'react-router-dom';
+
 export default function CartSummary({ items }) {
   const isEmpty = items.length === 0
 
@@ -66,12 +68,21 @@ export default function CartSummary({ items }) {
 
       </div>
 
-      <button
-        disabled={isEmpty}
-        className="w-full mt-6 bg-green-600 hover:bg-green-700 text-white py-3 rounded disabled:cursor-not-allowed disabled:opacity-40"
-      >
-        Checkout
-      </button>
+      {isEmpty ? (
+        <button
+          disabled
+          className="w-full mt-6 bg-success text-white py-3 rounded cursor-not-allowed opacity-40 text-center font-medium block"
+        >
+          Checkout
+        </button>
+      ) : (
+        <Link
+          to="/checkout"
+          className="w-full mt-6 bg-success hover:opacity-90 text-white py-3 rounded text-center font-medium block transition-all"
+        >
+          Checkout
+        </Link>
+      )}
 
     </div>
   );
