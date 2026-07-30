@@ -1,31 +1,13 @@
 import { useState, useEffect } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
-import { Heart, ShoppingCart, Star, Shield, Globe, ChevronLeft, CheckCircle } from 'lucide-react'
+import { Heart, ShoppingCart, Star, Shield, Globe, ChevronLeft, CheckCircle, Loader2, AlertTriangle, RefreshCw } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import StarRating from '../components/StarRating'
 import { useCart } from '../context/CartContext'
-import { products, initialCartItems } from '../data/products'
 import { img, formatPrice } from '../utils/helpers'
 
-// ─── Week 03: Toast notification for product detail page ─────────────────────
-const Toast = () => {
-  useEffect(() => {
-    // Auto-dismiss after 3 seconds
-    const timer = setTimeout(() => {
-      window.dispatchEvent(new CustomEvent('cart-notification-viewed'))
-    }, 3000)
-
-    return () => clearTimeout(timer)
-  }, [])
-
-  // return (
-  //   <div className="fixed bottom-5 right-5 z-50 bg-success text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3 animate-pulse">
-  //     <CheckCircle size={20} />
-  //     <span className="font-medium">Item added to cart!</span>
-  //   </div>
-  // )
-}
+const API_URL = 'http://localhost:5000/api'
 
 // Price tier table from the Figma design
 const priceTiers = [
@@ -46,59 +28,115 @@ const youMayLike = [
 export default function ProductDetailPage() {
   const { id }     = useParams()
   const navigate   = useNavigate()
-  const product    = products.find((p) => p.id === Number(id)) || products[0]
+  
+  const [product, setProduct] = useState(null)
+  const [relatedProducts, setRelatedProducts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
   const { addToCart } = useCart()
 
   const [activeImg,     setActiveImg]     = useState(0)
   const [activeTab,     setActiveTab]     = useState('description')
   const [wishlisted,    setWishlisted]    = useState(false)
   const [qty,           setQty]           = useState(1)
-  const [showToast,     setShowToast]     = useState(false)
 
-  // Thumbnail images — use the same image for all (user replaces with actual thumbnails)
-  const thumbImages = Array(6).fill(product.image)
+  const fetchProductDetail = async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await fetch(`${API_URL}/products/${id}`)
+      if (!res.ok) {
+        if (res.status === 404) {
+          throw new Error(`Product with ID '${id}' was not found.`)
+        }
+        throw new Error(`Server returned error status ${res.status}`)
+      }
+      const data = await res.json()
+      setProduct(data)
 
-  const tabs = ['description', 'reviews', 'shipping', 'about seller']
-
-  // Handle add to cart with toast notification
-  const handleAddToCart = (productQty) => {
-    addToCart(product, productQty)
-    setShowToast(true)
+      // Fetch related products list
+      const listRes = await fetch(`${API_URL}/products`)
+      if (listRes.ok) {
+        const listData = await listRes.json()
+        setRelatedProducts(listData.slice(0, 6))
+      }
+    } catch (err) {
+      console.error('Error fetching product details:', err)
+      setError(err.message || 'Unable to connect to product server.')
+    } finally {
+      setLoading(false)
+    }
   }
+
+  useEffect(() => {
+    fetchProductDetail()
+  }, [id])
+
+  const handleAddToCart = (productQty) => {
+    if (product) {
+      addToCart(product, productQty)
+    }
+  }
+
+  const thumbImages = product ? Array(6).fill(product.image) : []
+  const tabs = ['description', 'reviews', 'shipping', 'about seller']
 
   return (
     <div className="min-h-screen bg-bg-light">
       <Navbar />
 
-      {/* Toast notification */}
-      {showToast && <Toast />}
-
       {/* Breadcrumb */}
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-1 text-sm text-text-muted flex-wrap">
         <Link to="/"         className="hover:text-primary">Home</Link>
         <span>›</span>
-        <Link to="/products" className="hover:text-primary">Clothings</Link>
+        <Link to="/products" className="hover:text-primary">Products</Link>
         <span>›</span>
-        <Link to="/products" className="hover:text-primary">Men's wear</Link>
-        <span>›</span>
-        <span className="text-text-primary">Summer clothing</span>
+        <span className="text-text-primary">{loading ? 'Loading...' : (product?.name || 'Details')}</span>
       </div>
 
       <main className="max-w-7xl mx-auto px-4 pb-10 space-y-5">
+        {loading ? (
+          <div className="bg-white rounded border border-border-col p-20 flex flex-col items-center justify-center text-center">
+            <Loader2 size={40} className="animate-spin text-primary mb-3" />
+            <p className="text-text-primary font-medium text-lg">Loading product details...</p>
+            <p className="text-sm text-text-muted mt-1">Connecting to backend server...</p>
+          </div>
+        ) : error ? (
+          <div className="bg-red-50 border border-red-200 rounded p-12 text-center text-red-700">
+            <AlertTriangle size={40} className="mx-auto mb-3 text-danger" />
+            <h3 className="font-bold text-xl mb-1">Product Not Found</h3>
+            <p className="text-sm max-w-md mx-auto mb-5">{error}</p>
+            <div className="flex justify-center gap-3">
+              <button
+                onClick={fetchProductDetail}
+                className="inline-flex items-center gap-2 bg-primary text-white px-4 py-2 rounded text-sm font-medium hover:bg-primary/90"
+              >
+                <RefreshCw size={14} /> Retry
+              </button>
+              <Link
+                to="/products"
+                className="inline-flex items-center gap-2 bg-gray-200 text-text-primary px-4 py-2 rounded text-sm font-medium hover:bg-gray-300"
+              >
+                Back to Products
+              </Link>
+            </div>
+          </div>
+        ) : product && (
+          <>
+            {/* ── Top Product Section ── */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
 
-        {/* ── Top Product Section ── */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-
-          {/* Image gallery */}
-          <div className="bg-white rounded border border-border-col p-4">
-            {/* Main image */}
-            <div className="aspect-square bg-bg-light rounded flex items-center justify-center overflow-hidden mb-3">
-              <img
-                src={img(thumbImages[activeImg])}
-                alt={product.name}
-                className="object-contain w-full h-full p-4"
-                onError={(e) => { e.target.src = `https://placehold.co/400x400/f7f7f7/999?text=Product` }}
-              />
+              {/* Image gallery */}
+              <div className="bg-white rounded border border-border-col p-4">
+                {/* Main image */}
+                <div className="aspect-square bg-bg-light rounded flex items-center justify-center overflow-hidden mb-3">
+                  <img
+                    src={img(thumbImages[activeImg])}
+                    alt={product.name}
+                    className="object-contain w-full h-full p-4"
+                    onError={(e) => { e.target.src = `https://placehold.co/400x400/f7f7f7/999?text=Product` }}
+                  />
             </div>
             {/* Thumbnails */}
             <div className="flex gap-2 overflow-x-auto scrollbar-hide">
@@ -369,7 +407,7 @@ export default function ProductDetailPage() {
         <div className="bg-white rounded border border-border-col p-5">
           <h2 className="font-bold text-text-primary mb-4">Related products</h2>
           <div className="flex gap-4 overflow-x-auto scrollbar-hide pb-2">
-            {products.slice(0, 6).map((p) => (
+            {relatedProducts.map((p) => (
               <Link
                 key={p.id}
                 to={`/products/${p.id}`}
@@ -385,7 +423,7 @@ export default function ProductDetailPage() {
                 </div>
                 <p className="text-xs text-text-secondary line-clamp-2 leading-snug">{p.name}</p>
                 <p className="text-xs font-semibold text-text-primary mt-1">
-                  {formatPrice(p.price)} – {formatPrice((p.originalPrice || p.price * 1.5))}
+                  {formatPrice(p.price)}
                 </p>
               </Link>
             ))}
@@ -402,6 +440,8 @@ export default function ProductDetailPage() {
             Shop now
           </button>
         </div>
+        </>
+        )}
       </main>
 
       <Footer />

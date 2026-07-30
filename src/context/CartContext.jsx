@@ -5,29 +5,9 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 // prop-drilling. It's also persisted to localStorage so a page refresh
 // doesn't wipe the cart.
 const CartContext = createContext(null)
-const CART_STORAGE_KEY = 'ecommerce-cart-items'
-
-// Read the saved cart once, on initial render, so the cart is restored
-// immediately on app load instead of flashing empty first.
-function readCartFromStorage() {
-  if (typeof window === 'undefined') return []
-
-  try {
-    const saved = window.localStorage.getItem(CART_STORAGE_KEY)
-    return saved ? JSON.parse(saved) : []
-  } catch {
-    return []
-  }
-}
 
 export function CartProvider({ children }) {
-  const [cartItems, setCartItems] = useState(readCartFromStorage)
-
-  // Whenever cartItems changes (add/remove/quantity update), write the
-  // whole cart back to localStorage so it survives a refresh.
-  useEffect(() => {
-    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems))
-  }, [cartItems])
+  const [cartItems, setCartItems] = useState([])
 
   const addToCart = (product, qty = 1) => {
     setCartItems((prev) => {

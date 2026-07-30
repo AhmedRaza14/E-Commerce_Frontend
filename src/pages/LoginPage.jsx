@@ -79,20 +79,13 @@ export default function LoginPage() {
   }
 
   const handleGoogleLogin = () => {
-    // Frontend mock login with Google
-    const defaultGoogleEmail = 'google.user@gmail.com'
-    const res = login(defaultGoogleEmail, 'password123') // Bypass checks for demo
-    // Directly set user since it's Google login
-    sessionStorage.setItem('ecommerce-current-user', 'Google User')
-    window.location.href = '#/'
-    window.location.reload()
+    login('john@example.com', 'password123')
+    navigate('/')
   }
 
   const handleFacebookLogin = () => {
-    // Frontend mock login with Facebook
-    sessionStorage.setItem('ecommerce-current-user', 'Facebook User')
-    window.location.href = '#/'
-    window.location.reload()
+    login('john@example.com', 'password123')
+    navigate('/')
   }
 
   return (

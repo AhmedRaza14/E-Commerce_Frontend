@@ -1,11 +1,13 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { LayoutGrid, List, SlidersHorizontal, ChevronLeft, ChevronRight, X, Search } from 'lucide-react'
+import { LayoutGrid, List, SlidersHorizontal, ChevronLeft, ChevronRight, X, Search, Loader2, AlertTriangle, RefreshCw } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import FilterSidebar from '../components/FilterSidebar'
 import ProductCard from '../components/ProductCard'
-import { products, initialCartItems, sidebarCategories } from '../data/products'
+import { initialCartItems, sidebarCategories } from '../data/products'
+
+const API_URL = 'http://localhost:5000/api'
 
 // ── Active filter chip ─────────────────────────────────────────────────────
 function FilterChip({ label, onRemove }) {
@@ -67,12 +69,14 @@ export default function ProductListingPage() {
   const [searchParams] = useSearchParams()
   const initialQuery = searchParams.get('q') || ''
 
-  // Week 02: live search bar + category dropdown. Both are plain state,
-  // read on every keystroke/selection — no page reload, no form submit.
+  const [productsList, setProductsList] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
   const [searchTerm, setSearchTerm]       = useState(initialQuery)
   const [categoryFilter, setCategoryFilter] = useState('All')
 
-  const [viewMode, setViewMode]           = useState('grid')   // 'grid' | 'list'
+  const [viewMode, setViewMode]           = useState('grid')
   const [sortBy, setSortBy]               = useState('featured')
   const [verifiedOnly, setVerifiedOnly]   = useState(false)
   const [wishlistIds, setWishlistIds]     = useState([])
@@ -90,25 +94,44 @@ export default function ProductListingPage() {
 
   const ITEMS_PER_PAGE = 9
 
+  // Fetch products from Express backend
+  const fetchProducts = async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const response = await fetch(`${API_URL}/products`)
+      if (!response.ok) {
+        throw new Error(`Server returned status ${response.status}`)
+      }
+      const data = await response.json()
+      setProductsList(data)
+    } catch (err) {
+      console.error('Failed to fetch products:', err)
+      setError('Unable to load products from server. Please verify the backend server is running.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchProducts()
+  }, [])
+
   // ── Apply filters (search bar + category dropdown + sidebar filters) ──
   const filtered = useMemo(() => {
-    let list = [...products]
+    let list = [...productsList]
 
-    // Search bar — filter by name, case-insensitive, using Array.filter()
     if (searchTerm.trim()) {
       const q = searchTerm.trim().toLowerCase()
       list = list.filter((p) => p.name.toLowerCase().includes(q))
     }
-    // Category dropdown — filter by exact category match
     if (categoryFilter !== 'All') {
       list = list.filter((p) => p.category === categoryFilter)
     }
     if (filters.brands.length)
-      list = list.filter((p) => filters.brands.includes(p.brand))
+      list = list.filter((p) => p.brand && filters.brands.includes(p.brand))
     if (filters.categories.length)
       list = list.filter((p) => filters.categories.includes(p.category))
-    if (verifiedOnly)
-      list = list.filter((p) => p.seller.includes('Artel'))
 
     list = list.filter(
       (p) => p.price >= filters.price.min && p.price <= filters.price.max
@@ -117,12 +140,12 @@ export default function ProductListingPage() {
     switch (sortBy) {
       case 'price-asc':  list.sort((a, b) => a.price - b.price);  break
       case 'price-desc': list.sort((a, b) => b.price - a.price);  break
-      case 'rating':     list.sort((a, b) => b.rating - a.rating); break
+      case 'rating':     list.sort((a, b) => (b.rating || 0) - (a.rating || 0)); break
       default: break
     }
 
     return list
-  }, [searchTerm, categoryFilter, filters, sortBy, verifiedOnly])
+  }, [productsList, searchTerm, categoryFilter, filters, sortBy])
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE))
   const paginated  = filtered.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
@@ -274,8 +297,26 @@ export default function ProductListingPage() {
               </div>
             )}
 
-            {/* Products */}
-            {paginated.length === 0 ? (
+            {/* Products / Loading / Error */}
+            {loading ? (
+              <div className="bg-white rounded border border-border-col p-16 flex flex-col items-center justify-center text-center">
+                <Loader2 size={36} className="animate-spin text-primary mb-3" />
+                <p className="text-text-primary font-medium">Fetching products from server...</p>
+                <p className="text-sm text-text-muted mt-1">Please wait a moment while data is loading.</p>
+              </div>
+            ) : error ? (
+              <div className="bg-red-50 border border-red-200 rounded p-8 text-center text-red-700">
+                <AlertTriangle size={36} className="mx-auto mb-2 text-danger" />
+                <h3 className="font-bold text-lg mb-1">Failed to Load Products</h3>
+                <p className="text-sm max-w-md mx-auto mb-4">{error}</p>
+                <button
+                  onClick={fetchProducts}
+                  className="inline-flex items-center gap-2 bg-primary text-white px-4 py-2 rounded text-sm font-medium hover:bg-primary/90 transition-colors"
+                >
+                  <RefreshCw size={14} /> Retry Connection
+                </button>
+              </div>
+            ) : paginated.length === 0 ? (
               <div className="bg-white rounded border border-border-col p-12 text-center text-text-muted">
                 <p className="text-lg mb-1">No products found</p>
                 <p className="text-sm">Try adjusting your filters or search query</p>

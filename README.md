@@ -1,155 +1,209 @@
-# 🛒 React eCommerce Frontend (Static)
+# 🛒 React eCommerce Application (Node.js + Express Backend & Firebase Firestore)
 
-A modern, responsive eCommerce web application built with React, Vite, and Tailwind CSS. This project showcases a professional online shopping experience featuring a clean UI, reusable components, product browsing, shopping cart functionality, and mobile-first responsive design – powered by static data and client-side routing.
+A modern, full-stack eCommerce web application featuring a React frontend powered by Vite & Tailwind CSS, connected to a Node.js + Express backend server using **Firebase Firestore** (`firebase-admin` SDK) for cloud database product storage.
 
-> **Note:** This is a frontend-only showcase intended for learning and demonstration purposes. All product data, cart items, and user interactions are simulated using local state and mock data. No backend or database is required.
-
-## 🚀 Live Demo
-
-🔗 **https://e-commerce-frontend-liard-six.vercel.app/**
+---
 
 ## ✨ Features
 
-* Fully responsive layout optimized for desktop, tablet, and mobile devices
-* Two separate navigation components:
-  - `Navbar.jsx` — Desktop navigation with language dropdowns, category links, separate logged-in user name display, and interchangeable Login/Logout action icons
-  - `MobileNavbar.jsx` — Mobile header, search bar, category chips, and side drawer with full menu
-* **Global Session Authentication (`AuthContext.jsx`)** — Manages active session details using `sessionStorage` (clears when the session/tab closes). Supporst local email/password registration lookup, mock Google login, and mock Facebook login.
-* **Modern Form Validation** — Real-time validation for login, signup, and shipping details. Includes invalid field red-border highlights, error text blocks, and auto-clearing of error feedback on user key inputs.
-* **Interactive Checkout Page (`CheckoutPage.jsx`)** — Dynamic calculations of subtotal, sales tax (5%), automatic 10% discount for orders > $100, and final total based on Cart items.
-* **Animated Success Tick Modal** — Displays a satisfying, high-fidelity SVG animated drawing checkmark circle overlay confirming "Payment Received" on checkout completion.
-* Product listing with category filtering and search functionality
-* Product detail pages with image gallery and descriptions
-* Shopping cart with quantity management and automatic total calculations (using CartContext)
-* Save for later (wishlist) functionality
-* Deals and offers section with countdown timer
-* Home & Outdoor and Consumer Electronics product sections
-* Reusable components including ProductCard, CartItem, FilterSidebar, StarRating, and more
-* Client-side routing with React Router for seamless navigation
+### Core App Experience
+* **Modern eCommerce UI**: Clean, responsive, pixel-perfect user interface built with Tailwind CSS.
+* **Responsive Navigation**: Header navbar with category selection, search bar, cart item counter badge, and auth buttons.
+* **Hero Banner & Sections**: Engaging hero banner with category navigation, deals overview, and promotional banners.
+* **Product Catalog & Search**: Interactive product listing with live search and filtering.
+* **Product Details View**: Comprehensive product detail view with image preview, stock status, ratings, full description, and quantity selector.
+* **Shopping Cart**: Dynamic shopping cart with real-time price calculations and quantity adjustments.
+* **Save for Later**: Wishlist saving functionality on product cards.
+* **Login & Signup**: User authentication UI forms with client-side validation.
+* **Checkout Page**: Checkout flow featuring shipping address entry, payment selection, and sticky order summary.
 
-## 📄 Pages & Routes
+### Week 2 Enhancements
+* **Product Search & Multi-Criteria Filtering**: Filter products by Category, Brand, Price Range, and Star Rating.
+* **Deals & Offers Section**: Featured promotional items with discount badges and sale prices.
+* **Block Categories**: Home & Outdoor and Consumer Electronics product showcase groups.
+* **Regional Suppliers & Services**: Highlighted supplier section with country flags (`react-country-flag`, `react-world-flags`) and service feature cards.
+* **Newsletter Subscription**: Email subscription section with interactive UI.
+* **Mobile-Friendly Layout**: Mobile menu navbar and drawer (`Drawer.mobile.jsx`) for small screens.
+* **Client-Side Routing**: Configured using React Router DOM (`HashRouter`).
 
-| Page                | Route             |
-|---------------------|-------------------|
-| Home                | `/`               |
-| Product Listing     | `/products`       |
-| Product Details     | `/products/:id`   |
-| Shopping Cart       | `/cart`           |
-| User Login          | `/login`          |
-| User Signup         | `/signup`         |
-| Secure Checkout     | `/checkout`       |
+### Week 3 Enhancements
+* **Global Cart Context**: Cart state managed using React Context API (`CartContext.jsx`).
+* **Functional Add to Cart**: Active Add to Cart buttons on Product Listing and Product Detail pages.
+* **Duplicate Handling**: Adding an existing item increases its quantity instead of creating duplicates.
+* **Quantity Controls**: Increment (+) and decrement (-) buttons for each cart item.
+* **Item Management**: Remove individual items or click "Clear Cart" to clear all items.
+* **Dynamic Running Totals**: Auto-updating calculation of Subtotal, Discounts, and Total Price.
+* **Empty Cart State**: Friendly empty cart screen with direct "Shop Now" navigation links.
+* **Navbar Cart Badge**: Real-time item count badge visible on the header across all pages.
+* **Asset Helper Utility**: Dynamic path mapping helper `img()` in `src/utils/helpers.js` targeting local images in `public/images/`.
 
-## 🛠 Tech Stack
+### Week 4 Enhancements
+* **Authentication Context**: Auth state managed using React Context API (`AuthContext.jsx`).
+* **Login Page**: Email/password form with input validation and show/hide password toggle.
+* **Signup Page**: Registration form with confirm password validation.
+* **Checkout Page Layout**: 2-column layout with shipping form and sticky order summary breakdown.
+* **Toast Notifications**: Reusable toast alerts (`ToastNotification.jsx`) providing feedback for user actions.
 
-* React 18 — Modern UI library for building user interfaces
-* Vite — Lightning-fast build tool and development server
-* Tailwind CSS — Utility-first styling framework for rapid UI development
-* React Router DOM — Client-side routing library
-* Lucide React — Lightweight icon library
-* React World Flags — Country flag display support
-* Context API — Global state management for shopping cart and authentication
-* GitHub Pages — Platform for hosting and deployment
+### Week 5 Enhancements (Backend & Firebase Firestore)
+* **Node.js + Express Backend**: REST API server running on port `5000` with CORS and Dotenv support.
+* **Firebase Cloud Firestore**: Integrated via official `firebase-admin` SDK (`backend/config/firebase.js`).
+* **Flexible Credentials**: Supports loading from `backend/serviceAccountKey.json` or `backend/.env`.
+* **Automatic Fallback Engine**: Serves a built-in dataset of 27 sample products if Firebase credentials are absent, ensuring offline availability.
+* **Database Auto-Seeding**: Automatically seeds Firestore collection on empty database requests, or manually via `npm run seed` / `POST /api/seed`.
+* **REST API Endpoints**: Endpoints for server health (`GET /`), fetching all products (`GET /api/products`), fetching single product by ID (`GET /api/products/:id`), and database seeding (`POST /api/seed`).
+* **Loading & Error Handling**: Loading spinners and error retry alerts in frontend components when connecting to backend.
+
+---
+
+## 📄 Pages
+
+| Page | Route | Description |
+| :--- | :--- | :--- |
+| **Home** | `/` | Hero banner, featured products, category blocks, deals section, regional suppliers, newsletter |
+| **Product Listing** | `/products` | Catalog view with live search, category/price/brand filters, and grid/list toggles |
+| **Product Details** | `/products/:id` | Detailed product overview, image preview, stock status, ratings, description, quantity selector |
+| **Shopping Cart** | `/cart` | Item list, quantity adjustments, item removal, discount code input, order subtotal |
+| **Login** | `/login` | User sign-in interface with validation and password visibility toggle |
+| **Signup** | `/signup` | Account registration form with field validation |
+| **Checkout** | `/checkout` | Shipping info form, order review, payment method selection |
+
+---
+
+## 🛠️ Tech Stack
+
+* **Frontend**: React 18, Vite, Tailwind CSS, React Router DOM (`HashRouter`), Lucide React, React Country Flag, React World Flags
+* **State Management**: React Context API (`CartContext`, `AuthContext`)
+* **Backend**: Node.js, Express.js, CORS, Dotenv
+* **Database**: Firebase Cloud Firestore (`firebase-admin` SDK)
+* **Image Assets**: Local public assets (`public/images/`) with fallback placeholder handling
+
+---
+
+## 🔑 Environment Variables
+
+To configure backend database connectivity, create a `.env` file in the `backend/` directory (`backend/.env`):
+
+```env
+# Server Configuration
+PORT=5000
+
+# Option 1: Place serviceAccountKey.json directly inside /backend folder (Recommended)
+# Option 2: Set Firebase environment variables below:
+FIREBASE_PROJECT_ID=your-firebase-project-id
+FIREBASE_CLIENT_EMAIL=your-firebase-client-email@your-project.iam.gserviceaccount.com
+FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+```
+
+---
+
+## 📡 REST API Reference
+
+The backend Express server runs on **`http://localhost:5000`**.
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/` | Health check endpoint returning server status |
+| `GET` | `/api/products` | Fetch all products from Firestore (or sample products fallback) |
+| `GET` | `/api/products/:id` | Fetch single product details by product ID |
+| `POST` | `/api/seed` | Trigger manual batch seeding of Firestore products collection |
+
+---
 
 ## 📁 Project Structure
 
 ```
-src/
-├── components/
-│   ├── Navbar.jsx           # Desktop navigation with authentication states
-│   ├── MobileNavbar.jsx     # Mobile navigation with drawer
-│   ├── Drawer.mobile.jsx    # Legacy mobile drawer component
-│   ├── BlockItemsGroup.jsx  # Product block component
-│   ├── BlockItemsGroup2.jsx # Alternative product block
-│   ├── CartItem.jsx         # Individual cart item display
-│   ├── CartSummary.jsx      # Shopping cart overview component
-│   ├── DiscountBanner.jsx   # Promotional banner
-│   ├── FilterSidebar.jsx    # Product filtering UI
-│   ├── Footer.jsx           # Site footer
-│   ├── Newsletter.jsx       # Newsletter subscription form
-│   ├── ProductCard.jsx      # Product display card
-│   ├── SalesSection.jsx     # Special offers section
-│   ├── SavedProducts.jsx    # Wishlist/saved items
-│   ├── SectionCountry.jsx   # Regional suppliers section
-│   ├── SectionService.jsx   # Services overview
-│   ├── ServiceFeatures.jsx  # Features highlights
-│   └── StarRating.jsx       # Star rating component
-├── context/
-│   ├── CartContext.jsx      # Cart state management provider
-│   └── AuthContext.jsx      # Session-based login/signup state provider
-├── data/
-│   ├── cartData.js          # Mock cart items data
-│   └── products.js          # Mock product catalog data
-├── pages/
-│   ├── HomePage.jsx         # Homepage component
-│   ├── ProductListingPage.jsx # Product listing page
-│   ├── ProductDetailPage.jsx # Product details page
-│   ├── CartPage.jsx         # Shopping cart page
-│   ├── LoginPage.jsx        # Login page with validation and Google/Facebook links
-│   ├── SignupPage.jsx       # Signup page with validation
-│   └── CheckoutPage.jsx     # Secure Checkout page with animated tick modal
-├── App.jsx                  # Main application component with page routes
-├── main.jsx                 # Application entry point wrapped in providers
-└── index.css                # Global styles
+ecommerce-frontend-main/
+├── backend/                        # Express Server & Firebase Setup
+│   ├── config/
+│   │   └── firebase.js             # Firebase Admin SDK initialization & credential check
+│   ├── models/
+│   │   └── Product.js              # Product Schema definition
+│   ├── .env.example                # Template for environment configuration
+│   ├── package.json                # Express backend dependencies & scripts
+│   ├── seed.js                     # Firestore database seed script (npm run seed)
+│   └── server.js                   # Main Express application & REST API routes
+│
+├── public/                         # Public Assets
+│   └── images/                     # Product images (tshirt.jpg, camera.jpg, laptop.jpg, etc.)
+│
+├── src/                            # React Application Source Code
+│   ├── components/                 # Reusable UI Components
+│   │   ├── Navbar.jsx              # Main header navigation
+│   │   ├── MobileNavbar.jsx        # Mobile header navigation
+│   │   ├── Drawer.mobile.jsx       # Mobile slide-out drawer
+│   │   ├── FilterSidebar.jsx       # Category, Brand, Price, and Rating sidebar filters
+│   │   ├── ProductCard.jsx         # Product preview grid/list card
+│   │   ├── CartItem.jsx            # Cart item row component
+│   │   ├── CartSummary.jsx         # Cart total & checkout breakdown
+│   │   ├── ToastNotification.jsx   # UI notification alert
+│   │   ├── Footer.jsx              # Application footer
+│   │   ├── Newsletter.jsx          # Email newsletter subscription box
+│   │   ├── SalesSection.jsx        # Promotional sales section
+│   │   ├── BlockItemsGroup.jsx     # Home & Outdoor section component
+│   │   └── BlockItemsGroup2.jsx    # Consumer Electronics section component
+│   │
+│   ├── context/                    # React Context API State Management
+│   │   ├── CartContext.jsx         # Cart state (add, remove, update qty, clear)
+│   │   └── AuthContext.jsx         # User authentication state
+│   │
+│   ├── pages/                      # Page Components
+│   │   ├── HomePage.jsx            # Main landing page
+│   │   ├── ProductListingPage.jsx  # Products catalog with search & filters
+│   │   ├── ProductDetailPage.jsx   # Detailed product view
+│   │   ├── CartPage.jsx            # Shopping cart overview
+│   │   ├── LoginPage.jsx           # User sign-in page
+│   │   ├── SignupPage.jsx          # User registration page
+│   │   └── CheckoutPage.jsx        # Order checkout page
+│   │
+│   ├── utils/
+│   │   └── helpers.js              # Helper functions (img(), formatPrice(), etc.)
+│   ├── App.jsx                     # Route definitions & HashRouter setup
+│   ├── main.jsx                    # Application entry point with Context Providers
+│   └── index.css                   # Global Tailwind CSS styles
+│
+├── .gitignore                      # Git ignore rules
+├── README.md                       # Project documentation
+├── package.json                    # Frontend dependencies & build scripts
+├── tailwind.config.js              # Tailwind CSS configuration
+└── vite.config.js                  # Vite bundler configuration
 ```
 
-## 🧩 Key Components
-
-### `Navbar.jsx`
-Desktop-only navigation component visible on breakpoints at md: and above
-- Top bar: language dropdown, country dropdown with flags, and category links
-- Main bar: brand logo, search bar, and action icons (Message, Orders, Cart, and interchangeable Login/Logout action)
-- Conditionally shows the logged-in username separately on the left side of the icons group.
-
-### `AuthContext.jsx`
-Global state provider for authentication state
-- Persists username in `sessionStorage` under `ecommerce-current-user` and registrations under `ecommerce-registered-users`.
-- Provides `currentUser`, `login(email, password)`, `registerUser(name, email, password)`, and `logout()`.
-
-### `CartContext.jsx`
-Global state provider for shopping cart functionality
-- Provides: `cartItems`, `addToCart`, `removeFromCart`, `updateQuantity`, `clearCart`
-- Includes automatic total calculations and quantity management
-
-### `ProductCard.jsx`
-Reusable product display component
-- Shows product image, name, price, star rating, and action buttons ("Add to Cart" and "Save")
+---
 
 ## ⚙️ Installation & Setup
 
+### 1. Setup Backend
+
 ```bash
-# Clone the repository
-git clone https://github.com/AhmedRaza14/E-Commerce_Frontend.git
+# Navigate to backend directory
+cd backend
 
-# Navigate into the project directory
-cd ecommerce-frontend
-
-# Install all required dependencies
+# Install backend dependencies
 npm install
 
-# Start the development server
-npm run dev
+# (Optional) Seed Cloud Firestore database
+npm run seed
+
+# Start Express server
+npm start
 ```
+The backend server runs on `http://localhost:5000`.
 
-The application will be available at `http://localhost:5173` by default.
-
-## 📦 Build for Production
+### 2. Setup Frontend
 
 ```bash
-# Build the optimized production bundle
-npm run build
+# Open a terminal in the root project directory
+npm install
+
+# Start Vite development server
+npm run dev
 ```
+The frontend application will open on `http://localhost:5173`.
 
-The built files will be generated in the `dist` folder, ready for deployment to hosting platforms.
-
-## 👨💻 Author
-
-**Ahmed Raza**
-- GitHub: [Ahmed Raza](https://github.com/AhmedRaza14)
+---
 
 ## 📄 License
 
-This project is created for **learning and educational purposes**. Feel free to fork, modify, and use it as a reference for your own projects.
+This project was developed for educational and learning purposes.
 
-## ⭐ Support
-
-If you found this project helpful, please consider giving it a ⭐ on [GitHub](https://github.com/AhmedRaza14/E-Commerce_Frontend)!
+⭐ If you found this repository helpful, consider giving it a star on GitHub!

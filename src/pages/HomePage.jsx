@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Send } from 'lucide-react'
 import Navbar from '../components/Navbar'
@@ -9,14 +9,12 @@ import BlockItemsGroup2 from '../components/BlockItemsGroup2'
 import SectionService from '../components/SectionService'
 import Newsletter from '../components/Newsletter'
 import ProductCard from '../components/ProductCard'
-import {
-  heroCategories, dealProducts, homeOutdoorCategories,
-  electronicsCategories, recommendedProducts, suppliersRegion,
-  featuredProducts,
-} from '../data/products'
+import { heroCategories, suppliersRegion } from '../data/products'
 import { img, formatPrice } from '../utils/helpers'
 import Flag from "react-world-flags";
 import SectionCountry from '../components/SectionCountry'
+
+const API_URL = 'http://localhost:5000/api'
 
 const getFlagEmoji = (countryCode) =>
   countryCode
@@ -43,10 +41,37 @@ function SectionHeader({ title, subtitle, action }) {
 
 // ── Home Page ─────────────────────────────────────────────────────────────────
 export default function HomePage() {
-  // Week 02: featured products loaded into local component state from
-  // src/data/products.json (via products.js). Rendered below as a
-  // dedicated "Featured Products" section with real Add to Cart buttons.
-  const [featured] = useState(featuredProducts)
+  const [allProducts, setAllProducts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  const fetchAllProducts = async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await fetch(`${API_URL}/products`)
+      if (!res.ok) {
+        throw new Error(`Server returned error status ${res.status}`)
+      }
+      const data = await res.json()
+      setAllProducts(data)
+    } catch (err) {
+      console.error('Failed to fetch products from backend API:', err)
+      setError('Unable to connect to backend server. Please verify the Express backend is running on port 5000.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchAllProducts()
+  }, [])
+
+  // Dynamic slices for home page sections
+  const featured = allProducts.slice(0, 6)
+  const recommended = allProducts.slice(0, 10)
+  const homeAndOutdoor = allProducts.filter((p) => p.category === 'Home & Kitchen' || (p.id >= 12 && p.id <= 19)).slice(0, 8)
+  const techProducts = allProducts.filter((p) => p.category === 'Electronics' || (p.id >= 20 && p.id <= 27)).slice(0, 8)
 
   return (
     <div className="min-h-screen bg-bg-light">
@@ -135,124 +160,121 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* ── Error Banner if Backend Server is Offline ── */}
+        {error && (
+          <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center text-red-700 my-4 shadow-sm">
+            <h3 className="font-bold text-lg mb-1">Backend Server Offline</h3>
+            <p className="text-sm max-w-lg mx-auto mb-3">{error}</p>
+            <button
+              onClick={fetchAllProducts}
+              className="bg-primary text-white px-4 py-2 rounded text-sm font-medium hover:bg-primary/90 transition-colors"
+            >
+              Retry Connection
+            </button>
+          </div>
+        )}
+
         {/* ── Deals and Offers ── */}
-        <SalesSection />
+        {!error && <SalesSection products={allProducts} />}
 
         {/* ── Home and Outdoor ── */}
-       <BlockItemsGroup interiorProducts={homeOutdoorCategories} />
+        {!error && <BlockItemsGroup interiorProducts={homeAndOutdoor} />}
+
         {/* ── Consumer Electronics ── */}
-        <BlockItemsGroup2 techProducts={electronicsCategories} />
+        {!error && <BlockItemsGroup2 techProducts={techProducts} />}
 
         {/* ── Send Inquiry Banner ── */}
-        <section className="relative overflow-hidden rounded-xl min-h-[420px]">
-
-  {/* Background Image */}
-  {/* <img
-    src={img("inquiry-bg.jpg")}
-    alt=""
-    className="absolute inset-0 w-full h-full object-cover"
-  /> */}
-
-  <img
-        className="absolute inset-0 w-full h-full object-cover scale-x-[-1]"
-        src={img("inc.png")}
-        alt=""
-      />
-
-  {/* Blue Overlay */}
-  <div className="absolute inset-0 bg-gradient-to-r from-[#2C7CF1]/90 via-[#2C7CF1]/75 to-[#00B5FF]/30" />
-
-  <div className="relative grid lg:grid-cols-2 gap-6 p-8">
-
-    {/* Left */}
-    <div className="text-white flex flex-col justify-center">
-      <h2 className="text-4xl font-bold leading-tight max-w-md">
-        An easy way to send requests to all suppliers
-      </h2>
-
-      <p className="mt-5 max-w-md text-white/90 leading-7">
-        Lorem ipsum dolor sit amet, consectetur adipisicing elit,
-        sed do eiusmod tempor incididunt.
-      </p>
-    </div>
-
-    {/* Right Card */}
-    <div className="bg-white rounded-xl shadow-2xl p-6 max-w-lg ml-auto w-full">
-
-      <h3 className="font-bold text-xl mb-4">
-        Send quote to suppliers
-      </h3>
-
-      <input
-        placeholder="What item you need?"
-        className="w-full border rounded-lg px-4 py-3 mb-4 outline-none focus:ring-2 focus:ring-blue-500"
-      />
-
-      <textarea
-        rows="3"
-        placeholder="Type more details"
-        className="w-full border rounded-lg px-4 py-3 mb-4 resize-none outline-none focus:ring-2 focus:ring-blue-500"
-      />
-
-      <div className="flex gap-3 mb-5">
-
-        <input
-          placeholder="Quantity"
-          className="flex-1 border rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
-        />
-
-        <select className="w-28 border rounded-lg px-3 py-3 bg-white outline-none focus:ring-2 focus:ring-blue-500">
-          <option>Pcs</option>
-          <option>Kg</option>
-          <option>Box</option>
-        </select>
-
-      </div>
-
-      <button className="bg-[#127FFF] hover:bg-[#0067FF] text-white rounded-lg px-7 py-3 font-medium flex items-center gap-2 transition">
-        <Send size={18} />
-        Send inquiry
-      </button>
-
-    </div>
-
-  </div>
-</section>
-
-        {/* ── Featured Products (Week 02: from products.json via useState) ── */}
-        <section>
-          <SectionHeader title="Featured products" subtitle="Fresh picks, straight from our catalog" />
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-            {featured.map((p) => (
-              <ProductCard key={p.id} product={p} mode="grid" />
-            ))}
+        <section className="relative overflow-hidden rounded-xl min-h-0 lg:min-h-[420px] shadow-sm">
+          <img
+            className="absolute inset-0 w-full h-full object-cover scale-x-[-1]"
+            src={img("inc.png")}
+            alt=""
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#2C7CF1]/95 via-[#2C7CF1]/85 to-[#00B5FF]/60" />
+          <div className="relative grid grid-cols-1 lg:grid-cols-2 gap-6 p-4 sm:p-6 lg:p-8">
+            <div className="text-white flex flex-col justify-center">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight max-w-md">
+                An easy way to send requests to all suppliers
+              </h2>
+              <p className="mt-2 sm:mt-4 max-w-md text-white/90 text-sm sm:text-base leading-relaxed">
+                Lorem ipsum dolor sit amet, consectetur adipisicing elit,
+                sed do eiusmod tempor incididunt.
+              </p>
+            </div>
+            <div className="bg-white rounded-xl shadow-xl p-4 sm:p-6 max-w-lg mx-auto lg:ml-auto w-full">
+              <h3 className="font-bold text-lg sm:text-xl mb-3 sm:mb-4 text-text-primary">Send quote to suppliers</h3>
+              <input
+                placeholder="What item you need?"
+                className="w-full border border-gray-300 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 mb-3 sm:mb-4 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <textarea
+                rows="3"
+                placeholder="Type more details"
+                className="w-full border border-gray-300 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 mb-3 sm:mb-4 text-sm resize-none outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <div className="flex flex-row gap-2 sm:gap-3 mb-4 sm:mb-5">
+                <input
+                  placeholder="Quantity"
+                  className="flex-1 border border-gray-300 rounded-lg px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <select className="w-24 sm:w-28 border border-gray-300 rounded-lg px-2.5 sm:px-3 py-2.5 sm:py-3 bg-white text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                  <option>Pcs</option>
+                  <option>Kg</option>
+                  <option>Box</option>
+                </select>
+              </div>
+              <button className="w-full sm:w-auto bg-[#127FFF] hover:bg-[#0067FF] text-white rounded-lg px-6 py-2.5 sm:py-3 font-medium text-sm flex items-center justify-center gap-2 transition shadow-sm">
+                <Send size={16} />
+                Send inquiry
+              </button>
+            </div>
           </div>
         </section>
+
+        {/* ── Featured Products (100% Dynamic from Backend API) ── */}
+        {!error && (
+          <section>
+            <SectionHeader title="Featured products" subtitle="Fresh picks, loaded live from backend API" />
+            {loading ? (
+              <div className="bg-white rounded border border-border-col p-8 text-center text-text-muted">
+                <p className="text-sm font-medium">Loading featured products from backend...</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                {featured.map((p) => (
+                  <ProductCard key={p.id} product={p} mode="grid" />
+                ))}
+              </div>
+            )}
+          </section>
+        )}
 
         {/* ── Recommended Items ── */}
-        <section>
-          <SectionHeader title="Recommended items" />
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-            {recommendedProducts.map((p) => (
-              <Link
-                key={p.id}
-                to={`/products/${p.id}`}
-                className="product-card overflow-hidden group text-center p-3"
-              >
-                <div className="w-full aspect-square bg-bg-light rounded mb-2 flex items-center justify-center overflow-hidden">
-                  <img
-                    src={img(p.image)}
-                    alt={p.name}
-                    className="object-contain w-full h-full p-2 group-hover:scale-105 transition-transform"
-                    onError={(e) => { e.target.src = `https://placehold.co/200x200/f7f7f7/999?text=Image` }}
-                  />
-                </div>
-                <p className="font-semibold text-sm text-text-primary">{formatPrice(p.price)}</p>
-                <p className="text-xs text-text-muted mt-0.5 line-clamp-2">{p.name}</p>
-              </Link>
-            ))}
-          </div>
-        </section>
+        {!error && (
+          <section>
+            <SectionHeader title="Recommended items" />
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+              {recommended.map((p) => (
+                <Link
+                  key={p.id}
+                  to={`/products/${p.id}`}
+                  className="product-card overflow-hidden group text-center p-3"
+                >
+                  <div className="w-full aspect-square bg-bg-light rounded mb-2 flex items-center justify-center overflow-hidden">
+                    <img
+                      src={img(p.image)}
+                      alt={p.name}
+                      className="object-contain w-full h-full p-2 group-hover:scale-105 transition-transform"
+                      onError={(e) => { e.target.src = `https://placehold.co/200x200/f7f7f7/999?text=Image` }}
+                    />
+                  </div>
+                  <p className="font-semibold text-sm text-text-primary">{formatPrice(p.price)}</p>
+                  <p className="text-xs text-text-muted mt-0.5 line-clamp-2">{p.name}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* ── Our Extra Services ── */}
         <SectionService />

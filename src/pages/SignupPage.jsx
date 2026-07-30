@@ -90,17 +90,13 @@ export default function SignupPage() {
   }
 
   const handleGoogleSignup = () => {
-    // Mocks google signup and redirects
-    sessionStorage.setItem('ecommerce-current-user', 'Google User')
-    window.location.href = '#/'
-    window.location.reload()
+    login('john@example.com', 'password123')
+    navigate('/')
   }
 
   const handleFacebookLogin = () => {
-    // Frontend mock login with Facebook
-    sessionStorage.setItem('ecommerce-current-user', 'Facebook User')
-    window.location.href = '#/'
-    window.location.reload()
+    login('john@example.com', 'password123')
+    navigate('/')
   }
 
   return (
