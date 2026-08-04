@@ -14,7 +14,7 @@ import { img, formatPrice } from '../utils/helpers'
 import Flag from "react-world-flags";
 import SectionCountry from '../components/SectionCountry'
 
-const API_URL = 'http://localhost:5000/api'
+import { API_URL } from '../config/api'
 
 const getFlagEmoji = (countryCode) =>
   countryCode

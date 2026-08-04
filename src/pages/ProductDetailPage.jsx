@@ -7,7 +7,7 @@ import StarRating from '../components/StarRating'
 import { useCart } from '../context/CartContext'
 import { img, formatPrice } from '../utils/helpers'
 
-const API_URL = 'http://localhost:5000/api'
+import { API_URL } from '../config/api'
 
 // Price tier table from the Figma design
 const priceTiers = [

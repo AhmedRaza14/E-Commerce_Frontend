@@ -48,24 +48,37 @@ A modern, full-stack eCommerce web application featuring a React frontend powere
 * **Node.js + Express Backend**: REST API server running on port `5000` with CORS and Dotenv support.
 * **Firebase Cloud Firestore**: Integrated via official `firebase-admin` SDK (`backend/config/firebase.js`).
 * **Flexible Credentials**: Supports loading from `backend/serviceAccountKey.json` or `backend/.env`.
-* **Automatic Fallback Engine**: Serves a built-in dataset of 27 sample products if Firebase credentials are absent, ensuring offline availability.
+* **Automatic Fallback Engine**: Serves sample products if Firebase credentials are absent, ensuring offline availability.
 * **Database Auto-Seeding**: Automatically seeds Firestore collection on empty database requests, or manually via `npm run seed` / `POST /api/seed`.
-* **REST API Endpoints**: Endpoints for server health (`GET /`), fetching all products (`GET /api/products`), fetching single product by ID (`GET /api/products/:id`), and database seeding (`POST /api/seed`).
-* **Loading & Error Handling**: Loading spinners and error retry alerts in frontend components when connecting to backend.
+
+### Week 6 Enhancements (User Authentication, Order Management & Live Deployment)
+* **User Authentication (JWT & Bcrypt)**:
+  * User Registration (`POST /api/auth/register`): Hashes user passwords with `bcryptjs` and saves account data.
+  * User Login (`POST /api/auth/login`): Verifies credentials and generates a signed JSON Web Token (JWT).
+  * Session Persistence: Stores JWT token and user profile in browser `localStorage`.
+* **Route Protection**:
+  * Protected Routes (`ProtectedRoute.jsx`): Restricts access to `/cart` and `/checkout` pages to authenticated users only.
+  * Automatic Redirects: Unauthenticated users are redirected to `/login` with an alert message.
+* **Order Management & DB Integration**:
+  * Order Model (`Order.js`): Standardized order structure (`user`, `products`, `totalPrice`, `shippingDetails`, `status`, `createdAt`).
+  * Place Order API (`POST /api/orders`): Saves order data directly to Firebase Firestore (or in-memory storage) on checkout.
+  * Order Confirmation: Displays an animated success modal with the generated Order ID and purchase summary.
+* **Centralized API Base URL & Deployment Ready**:
+  * Environment Config (`src/config/api.js`): Uses `VITE_API_URL` for live deployment and falls back to `http://localhost:5000/api` during local development.
 
 ---
 
 ## 📄 Pages
 
-| Page | Route | Description |
-| :--- | :--- | :--- |
-| **Home** | `/` | Hero banner, featured products, category blocks, deals section, regional suppliers, newsletter |
-| **Product Listing** | `/products` | Catalog view with live search, category/price/brand filters, and grid/list toggles |
-| **Product Details** | `/products/:id` | Detailed product overview, image preview, stock status, ratings, description, quantity selector |
-| **Shopping Cart** | `/cart` | Item list, quantity adjustments, item removal, discount code input, order subtotal |
-| **Login** | `/login` | User sign-in interface with validation and password visibility toggle |
-| **Signup** | `/signup` | Account registration form with field validation |
-| **Checkout** | `/checkout` | Shipping info form, order review, payment method selection |
+| Page | Route | Access | Description |
+| :--- | :--- | :--- | :--- |
+| **Home** | `/` | Public | Hero banner, featured products, category blocks, deals section, regional suppliers, newsletter |
+| **Product Listing** | `/products` | Public | Catalog view with live search, category/price/brand filters, and grid/list toggles |
+| **Product Details** | `/products/:id` | Public | Detailed product overview, image preview, stock status, ratings, description, quantity selector |
+| **Shopping Cart** | `/cart` | 🔒 Protected | Item list, quantity adjustments, item removal, discount code input, order subtotal |
+| **Login** | `/login` | Public | User sign-in interface with JWT authentication & validation |
+| **Signup** | `/signup` | Public | Account registration form with field validation & password hashing |
+| **Checkout** | `/checkout` | 🔒 Protected | Shipping info form, order review, payment method selection, database order creation |
 
 ---
 
@@ -73,19 +86,20 @@ A modern, full-stack eCommerce web application featuring a React frontend powere
 
 * **Frontend**: React 18, Vite, Tailwind CSS, React Router DOM (`HashRouter`), Lucide React, React Country Flag, React World Flags
 * **State Management**: React Context API (`CartContext`, `AuthContext`)
-* **Backend**: Node.js, Express.js, CORS, Dotenv
-* **Database**: Firebase Cloud Firestore (`firebase-admin` SDK)
+* **Backend**: Node.js, Express.js, CORS, Dotenv, JWT (`jsonwebtoken`), Password Hashing (`bcryptjs`)
+* **Database**: Firebase Cloud Firestore (`firebase-admin` SDK) with fallback in-memory collection
 * **Image Assets**: Local public assets (`public/images/`) with fallback placeholder handling
 
 ---
 
 ## 🔑 Environment Variables
 
-To configure backend database connectivity, create a `.env` file in the `backend/` directory (`backend/.env`):
+To configure backend database & JWT security, create a `.env` file in the `backend/` directory (`backend/.env`):
 
 ```env
 # Server Configuration
 PORT=5000
+JWT_SECRET=your_super_secret_jwt_key_here
 
 # Option 1: Place serviceAccountKey.json directly inside /backend folder (Recommended)
 # Option 2: Set Firebase environment variables below:
@@ -94,18 +108,29 @@ FIREBASE_CLIENT_EMAIL=your-firebase-client-email@your-project.iam.gserviceaccoun
 FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
 ```
 
+To configure frontend live backend connectivity, create `.env` in the root directory:
+
+```env
+VITE_API_URL=https://your-deployed-backend-url/api
+```
+
 ---
 
 ## 📡 REST API Reference
 
-The backend Express server runs on **`http://localhost:5000`**.
+The backend Express server runs on **`http://localhost:5000`** (or your live deployed backend URL).
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/` | Health check endpoint returning server status |
-| `GET` | `/api/products` | Fetch all products from Firestore (or sample products fallback) |
-| `GET` | `/api/products/:id` | Fetch single product details by product ID |
-| `POST` | `/api/seed` | Trigger manual batch seeding of Firestore products collection |
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/` | Public | Health check endpoint returning server status |
+| `GET` | `/api/products` | Public | Fetch all products from Firestore (or sample products fallback) |
+| `GET` | `/api/products/:id` | Public | Fetch single product details by product ID |
+| `POST` | `/api/seed` | Public | Trigger manual batch seeding of Firestore products collection |
+| `POST` | `/api/auth/register` | Public | Register a new user account (hashes password, returns JWT token) |
+| `POST` | `/api/auth/login` | Public | Authenticate user credentials and return signed JWT token |
+| `POST` | `/api/orders` | Public/JWT | Save a customer order to database and return generated Order ID |
+| `GET` | `/api/orders` | Public | Fetch customer orders list from database |
+| `GET` | `/api/users` | Public | Fetch registered users list from database with hashed passwords |
 
 ---
 
@@ -199,6 +224,81 @@ npm install
 npm run dev
 ```
 The frontend application will open on `http://localhost:5173`.
+
+---
+
+## 🚀 Live Deployment Guide
+
+### Backend Hosting Platform Comparison: Render vs Railway
+
+| Feature | **Render** (Recommended for Portfolios) | **Railway** |
+| :--- | :--- | :--- |
+| **Free Tier** | Free Web Service (no credit card required) | $5 / 500 hours trial credit |
+| **Ease of Setup** | Extremely simple GitHub import | Very easy GitHub import |
+| **Cold Starts** | Goes to sleep after 15 min inactivity (~30s wake up) | No sleeping while credits last |
+| **Monorepo Support** | Easy (Set Root Directory = `backend`) | Easy (Set Root Directory = `backend`) |
+
+> 💡 **Recommendation for your project:**
+> - Use **Render** if you want a **100% free, permanent URL** that stays online indefinitely for portfolio showcases without needing a trial renewal or credit card.
+> - Use **Railway** if you prefer faster deployments without any initial 30-second cold starts while trial credits last.
+
+---
+
+### Option A: Deploying Backend to Render
+1. Push your repository to GitHub.
+2. Sign up at [Render.com](https://render.com) with GitHub.
+3. Click **New +** → **Web Service**.
+4. Connect your `ecommerce-frontend-main` GitHub repository.
+5. Configure deployment settings:
+   - **Name**: `ecommerce-backend-api`
+   - **Root Directory**: `backend`
+   - **Environment**: `Node`
+   - **Build Command**: `npm install`
+   - **Start Command**: `npm start` (or `node server.js`)
+6. Add Environment Variables under **Advanced**:
+   - `PORT` = `5000`
+   - `JWT_SECRET` = `your_secret_jwt_key_2026`
+   - `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` (if using Cloud Firestore)
+7. Click **Create Web Service**. Once deployed, copy your live backend URL (e.g. `https://ecommerce-backend-api.onrender.com`).
+
+---
+
+### Option B: Deploying Backend to Railway
+1. Sign up at [Railway.app](https://railway.app) with GitHub.
+2. Click **New Project** → **Deploy from GitHub repo**.
+3. Select your repository `ecommerce-frontend-main`.
+4. In Settings:
+   - **Root Directory**: `backend`
+   - **Start Command**: `npm start`
+5. In Variables, add:
+   - `PORT` = `5000`
+   - `JWT_SECRET` = `your_secret_jwt_key_2026`
+6. Under **Networking**, click **Generate Domain**.
+7. Copy your Railway live URL (e.g. `https://ecommerce-backend-production.up.railway.app`).
+
+---
+
+### Deploying Frontend to Vercel / Netlify
+1. Log into [Vercel](https://vercel.com) or [Netlify](https://netlify.com) with GitHub.
+2. Import your GitHub repository.
+3. Set Build Settings:
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `dist`
+4. Add Environment Variable:
+   - `VITE_API_URL` = `https://your-deployed-backend-url/api` (your Render or Railway backend URL)
+5. Click **Deploy**. Test your live site end-to-end!
+
+---
+
+## 📹 Video Demo & Submission Checklist
+
+- [x] Full-stack application connected with JWT auth & orders.
+- [x] User registration & login with password hashing.
+- [x] Route protection for Cart and Checkout.
+- [x] Orders saved to backend database on Place Order.
+- [ ] Live deployed frontend URL (Vercel/Netlify).
+- [ ] Live deployed backend URL (Render/Railway).
+- [ ] Record a 3-5 minute walkthrough video demonstrating all features and include link in submission.
 
 ---
 

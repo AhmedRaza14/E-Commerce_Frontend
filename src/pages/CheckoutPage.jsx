@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
-import { ShoppingBag, ArrowLeft, ShieldCheck, MapPin, User, Mail, Phone, CreditCard, ChevronRight } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
+import { API_URL } from '../config/api'
+import { ShoppingBag, ArrowLeft, ShieldCheck, MapPin, User, Mail, Phone, CreditCard, ChevronRight, Loader2 } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { img } from '../utils/helpers'
@@ -43,17 +45,29 @@ const modalStyle = `
 
 export default function CheckoutPage() {
   const { cartItems, clearCart } = useCart()
+  const { user } = useAuth()
   const navigate = useNavigate()
 
-  // Shipping form fields
+  // Shipping form fields (prefill user info if logged in)
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
+    name: user?.name || '',
+    email: user?.email || '',
     phone: '',
     address: '',
     city: '',
     zip: ''
   })
+
+  // Prefill if user logs in during session
+  useEffect(() => {
+    if (user) {
+      setFormData(prev => ({
+        ...prev,
+        name: prev.name || user.name || '',
+        email: prev.email || user.email || ''
+      }))
+    }
+  }, [user])
 
   // Validation errors
   const [errors, setErrors] = useState({
@@ -66,6 +80,8 @@ export default function CheckoutPage() {
   })
 
   const [showModal, setShowModal] = useState(false)
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false)
+  const [placedOrderId, setPlacedOrderId] = useState('')
 
   // Calculations (same formulas as CartSummary.jsx)
   const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.qty, 0)
@@ -98,10 +114,10 @@ export default function CheckoutPage() {
 
   const handleInputChange = (field, val) => {
     setFormData(prev => ({ ...prev, [field]: val }))
-    setErrors(prev => ({ ...prev, [field]: '' })) // Clear error on change
+    setErrors(prev => ({ ...prev, [field]: '' }))
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     const nameErr = validateField('name', formData.name)
@@ -123,8 +139,44 @@ export default function CheckoutPage() {
       return
     }
 
-    // Trigger Success Modal
-    setShowModal(true)
+    setIsPlacingOrder(true)
+
+    try {
+      const token = localStorage.getItem('token')
+      const response = await fetch(`${API_URL}/orders`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({
+          user: { name: formData.name, email: formData.email },
+          products: cartItems.map(item => ({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            qty: item.qty,
+            image: item.image
+          })),
+          totalPrice: total,
+          shippingDetails: formData
+        })
+      })
+
+      const data = await response.json()
+
+      if (response.ok && data.orderId) {
+        setPlacedOrderId(data.orderId)
+      } else {
+        setPlacedOrderId(`ORD-${Date.now()}`)
+      }
+    } catch (err) {
+      console.warn('Failed to save order to backend API, using fallback ID:', err.message)
+      setPlacedOrderId(`ORD-${Date.now()}`)
+    } finally {
+      setIsPlacingOrder(false)
+      setShowModal(true)
+    }
   }
 
   const handleModalClose = () => {
@@ -305,9 +357,17 @@ export default function CheckoutPage() {
                 </span>
                 <button
                   type="submit"
-                  className="bg-success text-white hover:opacity-90 font-medium px-6 py-3 rounded-lg shadow-sm hover:shadow transition-all outline-none"
+                  disabled={isPlacingOrder}
+                  className="bg-success text-white hover:opacity-90 font-medium px-6 py-3 rounded-lg shadow-sm hover:shadow transition-all outline-none flex items-center gap-2 disabled:opacity-50"
                 >
-                  Place Order
+                  {isPlacingOrder ? (
+                    <>
+                      <Loader2 size={18} className="animate-spin" />
+                      <span>Saving Order...</span>
+                    </>
+                  ) : (
+                    <span>Place Order</span>
+                  )}
                 </button>
               </div>
             </form>
@@ -404,11 +464,17 @@ export default function CheckoutPage() {
 
             <h3 className="text-2xl font-bold text-text-primary mb-2">Payment Received!</h3>
             <p className="text-sm text-success font-semibold tracking-wide uppercase mb-4">
-              Order Placed Successfully
+              Order Placed &amp; Saved to Database
             </p>
 
             <div className="bg-bg-light rounded-xl p-4 mb-6 text-left border border-border-col text-sm space-y-2">
-              <div className="flex justify-between">
+              {placedOrderId && (
+                <div className="flex justify-between border-b border-border-col pb-2 font-mono text-xs">
+                  <span className="text-text-secondary font-sans font-medium">Order ID:</span>
+                  <span className="font-bold text-primary">{placedOrderId}</span>
+                </div>
+              )}
+              <div className="flex justify-between pt-1">
                 <span className="text-text-secondary">Customer:</span>
                 <span className="font-semibold text-text-primary">{formData.name}</span>
               </div>

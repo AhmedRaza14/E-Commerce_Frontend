@@ -1,23 +1,54 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { useAuth } from './AuthContext'
 
-// Week 03: cart state lives here, in a single Context, so any component
-// (Navbar badge, Product cards, Cart page) can read/update it without
-// prop-drilling. It's also persisted to localStorage so a page refresh
-// doesn't wipe the cart.
 const CartContext = createContext(null)
 
 export function CartProvider({ children }) {
-  const [cartItems, setCartItems] = useState([])
+  const { isAuthenticated } = useAuth()
+  const [cartItems, setCartItems] = useState(() => {
+    try {
+      const stored = localStorage.getItem('cartItems')
+      return stored ? JSON.parse(stored) : []
+    } catch {
+      return []
+    }
+  })
 
+  // Sync cart items with localStorage
+  useEffect(() => {
+    if (isAuthenticated) {
+      localStorage.setItem('cartItems', JSON.stringify(cartItems))
+    } else {
+      localStorage.removeItem('cartItems')
+    }
+  }, [cartItems, isAuthenticated])
+
+  // Clear cart on logout
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setCartItems([])
+    }
+  }, [isAuthenticated])
+
+  /**
+   * Add item to cart - Protected: Requires user authentication
+   */
   const addToCart = (product, qty = 1) => {
+    if (!isAuthenticated) {
+      // Redirect unauthenticated user to login page
+      window.location.hash = '#/login'
+      return {
+        success: false,
+        requireAuth: true,
+        message: 'Please log in to add items to your shopping cart.',
+      }
+    }
+
     setCartItems((prev) => {
       const existing = prev.find((item) => item.id === product.id)
       const stock = typeof product.stock === 'number' ? product.stock : Infinity
 
       if (existing) {
-        // Prevent duplicate entries — if it's already in the cart, just
-        // bump its quantity instead of adding a second row for it.
-        // Never let the combined quantity exceed what's in stock.
         const nextQty = Math.min(existing.qty + qty, stock)
         return prev.map((item) =>
           item.id === product.id ? { ...item, qty: nextQty, stock } : item
@@ -40,20 +71,21 @@ export function CartProvider({ children }) {
         },
       ]
     })
+
+    return { success: true }
   }
 
   const removeFromCart = (id) => {
+    if (!isAuthenticated) return
     setCartItems((prev) => prev.filter((item) => item.id !== id))
   }
 
-  // Used by the +/- buttons and by "move to cart" on the Cart page.
   const updateQuantity = (id, qty) => {
+    if (!isAuthenticated) return
     setCartItems((prev) =>
       prev.map((item) => {
         if (item.id !== id) return item
         const stock = typeof item.stock === 'number' ? item.stock : Infinity
-        // Never let the user set a quantity higher than what's in stock,
-        // and never below 1 (use Remove to delete the item instead).
         const safeQty = Math.max(1, Math.min(Number(qty), stock))
         return { ...item, qty: safeQty }
       })
@@ -62,36 +94,32 @@ export function CartProvider({ children }) {
 
   const clearCart = () => setCartItems([])
 
-  // Total item count across the whole cart (sum of quantities, not just
-  // number of distinct products) — shown as the Navbar badge.
   const cartCount = useMemo(
-    () => cartItems.reduce((total, item) => total + item.qty, 0),
-    [cartItems]
+    () => (isAuthenticated ? cartItems.reduce((total, item) => total + item.qty, 0) : 0),
+    [cartItems, isAuthenticated]
   )
+
+  const activeCartItems = useMemo(() => (isAuthenticated ? cartItems : []), [cartItems, isAuthenticated])
 
   const value = useMemo(
     () => ({
-      cartItems,
+      cartItems: activeCartItems,
       cartCount,
       addToCart,
       removeFromCart,
       updateQuantity,
       clearCart,
     }),
-    [cartItems, cartCount]
+    [activeCartItems, cartCount, isAuthenticated]
   )
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }
 
-// Convenience hook so components just call useCart() instead of importing
-// useContext + CartContext everywhere.
 export function useCart() {
   const context = useContext(CartContext)
-
   if (!context) {
     throw new Error('useCart must be used inside CartProvider')
   }
-
   return context
 }

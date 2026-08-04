@@ -1,11 +1,20 @@
 const express = require('express')
 const cors = require('cors')
+const bcrypt = require('bcryptjs')
+const jwt = require('jsonwebtoken')
 require('dotenv').config()
 
 const { db, isFirebaseConnected } = require('./config/firebase')
+const User = require('./models/User')
+const Order = require('./models/Order')
 
 const app = express()
 const PORT = process.env.PORT || 5000
+const JWT_SECRET = process.env.JWT_SECRET || 'supersecretjwtkey_ecom2026'
+
+// In-memory collections for User & Order fallback when Firestore is offline
+const inMemoryUsers = []
+const inMemoryOrders = []
 
 // ── Middlewares ─────────────────────────────────────────────────────────────
 app.use(cors())
@@ -281,7 +290,244 @@ app.post('/api/seed', async (req, res) => {
   }
 })
 
+// 5. POST /api/auth/register — Register new user & return JWT token
+app.post('/api/auth/register', async (req, res) => {
+  try {
+    const { name, email, password } = req.body
+
+    const validationErrors = User.validate({ name, email, password })
+    if (validationErrors.length > 0) {
+      return res.status(400).json({ message: validationErrors.join(', ') })
+    }
+
+    const cleanEmail = email.toLowerCase().trim()
+
+    // Check if email already exists
+    if (isFirebaseConnected && db) {
+      const userQuery = await db.collection('users').where('email', '==', cleanEmail).get()
+      if (!userQuery.empty) {
+        return res.status(400).json({ message: 'User with this email already exists' })
+      }
+    } else {
+      const existingUser = inMemoryUsers.find((u) => u.email === cleanEmail)
+      if (existingUser) {
+        return res.status(400).json({ message: 'User with this email already exists' })
+      }
+    }
+
+    // Hash password with bcrypt
+    const hashedPassword = await bcrypt.hash(password, 10)
+    const newUser = new User({ name: name.trim(), email: cleanEmail, password: hashedPassword })
+
+    if (isFirebaseConnected && db) {
+      await db.collection('users').doc(newUser.id).set({
+        id: newUser.id,
+        name: newUser.name,
+        email: newUser.email,
+        password: newUser.password,
+        createdAt: newUser.createdAt,
+      })
+    } else {
+      inMemoryUsers.push(newUser)
+    }
+
+    // Create JWT token
+    const token = jwt.sign(
+      { id: newUser.id, name: newUser.name, email: newUser.email },
+      JWT_SECRET,
+      { expiresIn: '7d' }
+    )
+
+    res.status(201).json({
+      message: 'User registered successfully',
+      token,
+      user: newUser.toPublicJSON(),
+    })
+  } catch (error) {
+    console.error('Error during registration:', error)
+    res.status(500).json({ message: 'Server error registering user', error: error.message })
+  }
+})
+
+// 6. POST /api/auth/login — User login & return JWT token
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const { email, password } = req.body
+
+    if (!email || !password) {
+      return res.status(400).json({ message: 'Please provide both email and password' })
+    }
+
+    const cleanEmail = email.toLowerCase().trim()
+    let foundUser = null
+
+    if (isFirebaseConnected && db) {
+      const userQuery = await db.collection('users').where('email', '==', cleanEmail).get()
+      if (!userQuery.empty) {
+        foundUser = userQuery.docs[0].data()
+      }
+    } else {
+      foundUser = inMemoryUsers.find((u) => u.email === cleanEmail)
+    }
+
+    if (!foundUser) {
+      return res.status(400).json({ message: 'Invalid email or password' })
+    }
+
+    // Verify hashed password
+    const isPasswordValid = await bcrypt.compare(password, foundUser.password)
+    if (!isPasswordValid) {
+      return res.status(400).json({ message: 'Invalid email or password' })
+    }
+
+    // Sign JWT token
+    const token = jwt.sign(
+      { id: foundUser.id, name: foundUser.name, email: foundUser.email },
+      JWT_SECRET,
+      { expiresIn: '7d' }
+    )
+
+    res.json({
+      message: 'Login successful',
+      token,
+      user: {
+        id: foundUser.id,
+        name: foundUser.name,
+        email: foundUser.email,
+        createdAt: foundUser.createdAt,
+      },
+    })
+  } catch (error) {
+    console.error('Error during login:', error)
+    res.status(500).json({ message: 'Server error during login', error: error.message })
+  }
+})
+
+// 7. POST /api/orders — Save new customer order to Firestore / In-Memory
+app.post('/api/orders', async (req, res) => {
+  try {
+    const { user, products, totalPrice, shippingDetails } = req.body
+
+    const validationErrors = Order.validate({ products, totalPrice })
+    if (validationErrors.length > 0) {
+      return res.status(400).json({ message: validationErrors.join(', ') })
+    }
+
+    const newOrder = new Order({
+      user: user || { name: 'Customer', email: shippingDetails?.email || 'customer@example.com' },
+      products,
+      totalPrice,
+      shippingDetails: shippingDetails || {},
+      status: 'Confirmed',
+    })
+
+    if (isFirebaseConnected && db) {
+      await db.collection('orders').doc(newOrder.id).set({
+        id: newOrder.id,
+        user: newOrder.user,
+        products: newOrder.products,
+        totalPrice: newOrder.totalPrice,
+        shippingDetails: newOrder.shippingDetails,
+        status: newOrder.status,
+        createdAt: newOrder.createdAt,
+      })
+    } else {
+      inMemoryOrders.push(newOrder)
+    }
+
+    console.log(` Order ${newOrder.id} placed successfully for ${newOrder.user.email || 'customer'}! Total: $${newOrder.totalPrice}`)
+
+    res.status(201).json({
+      message: 'Order created successfully',
+      orderId: newOrder.id,
+      order: newOrder,
+    })
+  } catch (error) {
+    console.error('Error saving order:', error)
+    res.status(500).json({ message: 'Server error creating order', error: error.message })
+  }
+})
+
+// 8. GET /api/orders — Fetch orders list
+app.get('/api/orders', async (req, res) => {
+  try {
+    if (isFirebaseConnected && db) {
+      const snapshot = await db.collection('orders').orderBy('createdAt', 'desc').get()
+      const orders = []
+      snapshot.forEach((doc) => orders.push({ id: doc.id, ...doc.data() }))
+      return res.json(orders)
+    }
+    res.json(inMemoryOrders)
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching orders', error: error.message })
+  }
+})
+
+// 9. GET /api/users — Fetch all registered users in database
+app.get('/api/users', async (req, res) => {
+  try {
+    if (isFirebaseConnected && db) {
+      const snapshot = await db.collection('users').get()
+      const users = []
+      snapshot.forEach((doc) => {
+        const u = doc.data()
+        users.push({
+          id: u.id || doc.id,
+          name: u.name,
+          email: u.email,
+          passwordHash: u.password,
+          createdAt: u.createdAt,
+        })
+      })
+      return res.json(users)
+    }
+    res.json(
+      inMemoryUsers.map((u) => ({
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        passwordHash: u.password,
+        createdAt: u.createdAt,
+      }))
+    )
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching users', error: error.message })
+  }
+})
+
+// Initialize default demo user in database with hashed password
+async function initDefaultUsers() {
+  try {
+    const defaultPasswordHash = await bcrypt.hash('password123', 10)
+    const defaultUser = {
+      id: 'user-001',
+      name: 'John Doe',
+      email: 'john@example.com',
+      password: defaultPasswordHash,
+      createdAt: new Date().toISOString(),
+    }
+
+    if (isFirebaseConnected && db) {
+      const docRef = db.collection('users').doc(defaultUser.id)
+      const docSnap = await docRef.get()
+      if (!docSnap.exists) {
+        await docRef.set(defaultUser)
+        console.log(' Default demo user (john@example.com) seeded into Firestore users collection!')
+      }
+    } else {
+      if (!inMemoryUsers.some((u) => u.email === defaultUser.email)) {
+        inMemoryUsers.push(defaultUser)
+      }
+    }
+  } catch (err) {
+    console.error('Error initializing default user:', err.message)
+  }
+}
+initDefaultUsers()
+
 // ── Start Express Server ───────────────────────────────────────────────────
 app.listen(PORT, () => {
   console.log(` Express + Firebase server is running on http://localhost:${PORT}`)
 })
+
+

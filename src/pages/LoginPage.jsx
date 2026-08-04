@@ -1,21 +1,26 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { Eye, EyeOff, Mail, Lock, ShoppingBag } from 'lucide-react'
+import { Eye, EyeOff, Mail, Lock, ShoppingBag, ShieldAlert } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 
 export default function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
 
   // Form fields
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [loading, setLoading] = useState(false)
 
   // Validation errors
   const [errors, setErrors] = useState({ email: '', password: '', form: '' })
+
+  const redirectTarget = location.state?.from || '/'
+  const redirectMessage = location.state?.message
 
   const validateField = (name, value) => {
     let error = ''
@@ -27,8 +32,8 @@ export default function LoginPage() {
         error = 'Please enter a valid email address (e.g., example@email.com)'
       }
     } else if (name === 'password') {
-      if (value.length < 8) {
-        error = 'Password must be at least 8 characters long'
+      if (value.length < 6) {
+        error = 'Password must be at least 6 characters long'
       }
     }
     return error
@@ -37,24 +42,24 @@ export default function LoginPage() {
   const handleEmailChange = (e) => {
     const val = e.target.value
     setEmail(val)
-    setErrors(prev => ({
+    setErrors((prev) => ({
       ...prev,
-      email: '', // Clear validation error when user starts correcting
-      form: ''
+      email: '',
+      form: '',
     }))
   }
 
   const handlePasswordChange = (e) => {
     const val = e.target.value
     setPassword(val)
-    setErrors(prev => ({
+    setErrors((prev) => ({
       ...prev,
-      password: '', // Clear validation error when user starts correcting
-      form: ''
+      password: '',
+      form: '',
     }))
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     const emailErr = validateField('email', email)
@@ -64,28 +69,36 @@ export default function LoginPage() {
       setErrors({
         email: emailErr,
         password: passwordErr,
-        form: ''
+        form: '',
       })
       return
     }
 
-    // Call login from AuthContext
-    const res = login(email, password)
+    setLoading(true)
+    setErrors((prev) => ({ ...prev, form: '' }))
+
+    const res = await login(email, password)
+    setLoading(false)
+
     if (res.success) {
-      navigate('/')
+      navigate(redirectTarget, { replace: true })
     } else {
-      setErrors(prev => ({ ...prev, form: res.message }))
+      setErrors((prev) => ({ ...prev, form: res.message }))
     }
   }
 
-  const handleGoogleLogin = () => {
-    login('john@example.com', 'password123')
-    navigate('/')
+  const handleGoogleLogin = async () => {
+    setLoading(true)
+    const res = await login('john@example.com', 'password123')
+    setLoading(false)
+    if (res.success) navigate(redirectTarget, { replace: true })
   }
 
-  const handleFacebookLogin = () => {
-    login('john@example.com', 'password123')
-    navigate('/')
+  const handleFacebookLogin = async () => {
+    setLoading(true)
+    const res = await login('john@example.com', 'password123')
+    setLoading(false)
+    if (res.success) navigate(redirectTarget, { replace: true })
   }
 
   return (
@@ -105,6 +118,13 @@ export default function LoginPage() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
+            {redirectMessage && (
+              <div className="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg text-sm text-amber-800 flex items-center gap-2 animate-fade-in">
+                <ShieldAlert size={18} className="shrink-0 text-amber-600" />
+                <span>{redirectMessage}</span>
+              </div>
+            )}
+
             {errors.form && (
               <div className="bg-red-50 border-l-4 border-danger p-4 rounded-r-lg text-sm text-danger animate-fade-in">
                 {errors.form}

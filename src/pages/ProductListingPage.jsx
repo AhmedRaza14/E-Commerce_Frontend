@@ -7,7 +7,7 @@ import FilterSidebar from '../components/FilterSidebar'
 import ProductCard from '../components/ProductCard'
 import { initialCartItems, sidebarCategories } from '../data/products'
 
-const API_URL = 'http://localhost:5000/api'
+import { API_URL } from '../config/api'
 
 // ── Active filter chip ─────────────────────────────────────────────────────
 function FilterChip({ label, onRemove }) {

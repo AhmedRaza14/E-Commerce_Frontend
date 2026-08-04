@@ -7,6 +7,7 @@ import CartPage from "./pages/CartPage";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import CheckoutPage from "./pages/CheckoutPage";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function NotFound() {
   return (
@@ -26,13 +27,28 @@ export default function App() {
 
         <Route path="/products/:id" element={<ProductDetailPage />} />
 
-        <Route path="/cart" element={<CartPage />} />
+        {/* Protected Routes: Only authenticated users can access Cart and Checkout */}
+        <Route
+          path="/cart"
+          element={
+            <ProtectedRoute>
+              <CartPage />
+            </ProtectedRoute>
+          }
+        />
 
         <Route path="/login" element={<LoginPage />} />
 
         <Route path="/signup" element={<SignupPage />} />
 
-        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route
+          path="/checkout"
+          element={
+            <ProtectedRoute>
+              <CheckoutPage />
+            </ProtectedRoute>
+          }
+        />
 
         <Route path="*" element={<NotFound />} />
       </Routes>

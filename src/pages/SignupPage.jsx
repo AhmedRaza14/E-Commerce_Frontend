@@ -59,7 +59,7 @@ export default function SignupPage() {
     }))
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     const nameErr = validateField('name', name)
@@ -78,12 +78,14 @@ export default function SignupPage() {
       return
     }
 
-    const res = registerUser(name, email, password)
+    setErrors(prev => ({ ...prev, form: '' }))
+    const res = await registerUser(name, email, password)
+
     if (res.success) {
-      setSuccessMsg('Registration successful! Redirecting to login...')
+      setSuccessMsg('Account created successfully! Redirecting...')
       setTimeout(() => {
         navigate('/')
-      }, 2000)
+      }, 1500)
     } else {
       setErrors(prev => ({ ...prev, form: res.message }))
     }
