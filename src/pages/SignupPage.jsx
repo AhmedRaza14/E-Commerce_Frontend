@@ -4,9 +4,10 @@ import { useAuth } from '../context/AuthContext'
 import { Eye, EyeOff, User, Mail, Lock, Check, ShoppingBag } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import AuthSuccessToast from '../components/AuthSuccessToast'
 
 export default function SignupPage() {
-  const { registerUser } = useAuth()
+  const { registerUser, login } = useAuth()
   const navigate = useNavigate()
 
   // Form fields
@@ -14,6 +15,8 @@ export default function SignupPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [successToastMsg, setSuccessToastMsg] = useState('')
+  const [loading, setLoading] = useState(false)
 
   // Show/Hide password toggles
   const [showPassword, setShowPassword] = useState(false)
@@ -27,7 +30,14 @@ export default function SignupPage() {
     confirmPassword: '',
     form: ''
   })
-  const [successMsg, setSuccessMsg] = useState('')
+
+  const triggerSuccessAndRedirect = (userName) => {
+    const displayName = userName || 'User'
+    setSuccessToastMsg(`🎉 Account Created! Welcome, ${displayName}!`)
+    setTimeout(() => {
+      navigate('/')
+    }, 2000)
+  }
 
   const validateField = (fieldName, value) => {
     let error = ''
@@ -39,8 +49,8 @@ export default function SignupPage() {
         error = 'Please enter a valid email address'
       }
     } else if (fieldName === 'password') {
-      if (value.length < 8) {
-        error = 'Password must be at least 8 characters long'
+      if (value.length < 6) {
+        error = 'Password must be at least 6 characters long'
       }
     } else if (fieldName === 'confirmPassword') {
       if (value !== password) {
@@ -54,7 +64,7 @@ export default function SignupPage() {
     setter(val)
     setErrors(prev => ({
       ...prev,
-      [field]: '', // Clear specific error when user starts typing/correcting
+      [field]: '',
       form: ''
     }))
   }
@@ -78,32 +88,36 @@ export default function SignupPage() {
       return
     }
 
+    setLoading(true)
     setErrors(prev => ({ ...prev, form: '' }))
     const res = await registerUser(name, email, password)
+    setLoading(false)
 
     if (res.success) {
-      setSuccessMsg('Account created successfully! Redirecting...')
-      setTimeout(() => {
-        navigate('/')
-      }, 1500)
+      triggerSuccessAndRedirect(name)
     } else {
       setErrors(prev => ({ ...prev, form: res.message }))
     }
   }
 
-  const handleGoogleSignup = () => {
-    login('john@example.com', 'password123')
-    navigate('/')
+  const handleGoogleSignup = async () => {
+    setLoading(true)
+    const res = await login('john@example.com', 'password123')
+    setLoading(false)
+    if (res.success) triggerSuccessAndRedirect('John Doe')
   }
 
-  const handleFacebookLogin = () => {
-    login('john@example.com', 'password123')
-    navigate('/')
+  const handleFacebookLogin = async () => {
+    setLoading(true)
+    const res = await login('john@example.com', 'password123')
+    setLoading(false)
+    if (res.success) triggerSuccessAndRedirect('John Doe')
   }
 
   return (
     <div className="flex flex-col min-h-screen bg-bg-light">
-     
+      <AuthSuccessToast message={successToastMsg} />
+      <Navbar />
 
       <main className="flex-1 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-2xl border border-border-col shadow-card">
@@ -111,27 +125,20 @@ export default function SignupPage() {
             <div className="inline-flex items-center justify-center bg-primary-light p-3 rounded-2xl mb-4 text-primary">
               <ShoppingBag size={32} />
             </div>
-            <h2 className="text-3xl font-bold text-text-primary tracking-tight">Create Account</h2>
+            <h2 className="text-3xl font-bold text-text-primary tracking-tight">Create an account</h2>
             <p className="mt-2 text-sm text-text-secondary">
-              Join us to get exclusive offers and track your orders.
+              Sign up to get started with your shopping experience.
             </p>
           </div>
 
-          {successMsg && (
-            <div className="bg-green-50 border-l-4 border-success p-4 rounded-r-lg text-sm text-success flex items-center gap-2">
-              <Check size={18} />
-              <span>{successMsg}</span>
-            </div>
-          )}
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {errors.form && (
+              <div className="bg-red-50 border-l-4 border-danger p-4 rounded-r-lg text-sm text-danger animate-fade-in">
+                {errors.form}
+              </div>
+            )}
 
-          {errors.form && (
-            <div className="bg-red-50 border-l-4 border-danger p-4 rounded-r-lg text-sm text-danger">
-              {errors.form}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Full Name */}
+            {/* Name Field */}
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-text-secondary mb-1">
                 Full Name
@@ -145,18 +152,18 @@ export default function SignupPage() {
                   type="text"
                   value={name}
                   onChange={(e) => handleInputChange('name', e.target.value, setName)}
-                  className={`w-full pl-10 pr-4 py-2 bg-white border ${
+                  className={`w-full pl-10 pr-4 py-2.5 bg-white border ${
                     errors.name ? 'border-danger focus:ring-red-100' : 'border-border-col focus:ring-blue-100'
                   } rounded-lg text-text-primary placeholder-text-muted outline-none focus:border-primary focus:ring-4 transition-all`}
                   placeholder="John Doe"
                 />
               </div>
               {errors.name && (
-                <p className="mt-1 text-xs text-danger font-medium">{errors.name}</p>
+                <p className="mt-1 text-xs text-danger font-medium animate-slide-up">{errors.name}</p>
               )}
             </div>
 
-            {/* Email Address */}
+            {/* Email Field */}
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-text-secondary mb-1">
                 Email Address
@@ -170,18 +177,18 @@ export default function SignupPage() {
                   type="email"
                   value={email}
                   onChange={(e) => handleInputChange('email', e.target.value, setEmail)}
-                  className={`w-full pl-10 pr-4 py-2 bg-white border ${
+                  className={`w-full pl-10 pr-4 py-2.5 bg-white border ${
                     errors.email ? 'border-danger focus:ring-red-100' : 'border-border-col focus:ring-blue-100'
                   } rounded-lg text-text-primary placeholder-text-muted outline-none focus:border-primary focus:ring-4 transition-all`}
                   placeholder="example@email.com"
                 />
               </div>
               {errors.email && (
-                <p className="mt-1 text-xs text-danger font-medium">{errors.email}</p>
+                <p className="mt-1 text-xs text-danger font-medium animate-slide-up">{errors.email}</p>
               )}
             </div>
 
-            {/* Password */}
+            {/* Password Field */}
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-text-secondary mb-1">
                 Password
@@ -195,25 +202,25 @@ export default function SignupPage() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => handleInputChange('password', e.target.value, setPassword)}
-                  className={`w-full pl-10 pr-12 py-2 bg-white border ${
+                  className={`w-full pl-10 pr-10 py-2.5 bg-white border ${
                     errors.password ? 'border-danger focus:ring-red-100' : 'border-border-col focus:ring-blue-100'
                   } rounded-lg text-text-primary placeholder-text-muted outline-none focus:border-primary focus:ring-4 transition-all`}
-                  placeholder="At least 8 characters"
+                  placeholder="••••••••"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-text-muted hover:text-text-primary focus:outline-none"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-text-muted hover:text-text-secondary focus:outline-none"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
               {errors.password && (
-                <p className="mt-1 text-xs text-danger font-medium">{errors.password}</p>
+                <p className="mt-1 text-xs text-danger font-medium animate-slide-up">{errors.password}</p>
               )}
             </div>
 
-            {/* Confirm Password */}
+            {/* Confirm Password Field */}
             <div>
               <label htmlFor="confirmPassword" className="block text-sm font-medium text-text-secondary mb-1">
                 Confirm Password
@@ -227,54 +234,52 @@ export default function SignupPage() {
                   type={showConfirmPassword ? 'text' : 'password'}
                   value={confirmPassword}
                   onChange={(e) => handleInputChange('confirmPassword', e.target.value, setConfirmPassword)}
-                  className={`w-full pl-10 pr-12 py-2 bg-white border ${
+                  className={`w-full pl-10 pr-10 py-2.5 bg-white border ${
                     errors.confirmPassword ? 'border-danger focus:ring-red-100' : 'border-border-col focus:ring-blue-100'
                   } rounded-lg text-text-primary placeholder-text-muted outline-none focus:border-primary focus:ring-4 transition-all`}
-                  placeholder="Re-enter password"
+                  placeholder="••••••••"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-text-muted hover:text-text-primary focus:outline-none"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-text-muted hover:text-text-secondary focus:outline-none"
                 >
                   {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
               {errors.confirmPassword && (
-                <p className="mt-1 text-xs text-danger font-medium">{errors.confirmPassword}</p>
+                <p className="mt-1 text-xs text-danger font-medium animate-slide-up">{errors.confirmPassword}</p>
               )}
             </div>
 
-            {/* Submit Button */}
             <button
               type="submit"
-              className="w-full bg-primary hover:bg-primary-dark text-white font-medium py-3 rounded-lg shadow-sm hover:shadow transition-all focus:ring-4 focus:ring-blue-100 outline-none mt-2"
+              disabled={loading}
+              className="w-full bg-primary hover:bg-primary-dark text-white font-medium py-3 rounded-lg shadow-sm hover:shadow transition-all focus:ring-4 focus:ring-blue-100 outline-none mt-2 disabled:opacity-50"
             >
-              Sign Up
+              {loading ? 'Creating account...' : 'Create Account'}
             </button>
           </form>
 
-          {/* Divider */}
-          <div className="relative my-6 flex items-center justify-center">
+          <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-border-col"></div>
             </div>
-            <span className="relative px-4 bg-white text-xs text-text-muted font-medium tracking-widest uppercase">
-              OR
-            </span>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-white px-2 text-text-muted font-medium">Or signup with</span>
+            </div>
           </div>
 
-          {/* Secondary Buttons */}
           <div className="space-y-3">
             <button
               type="button"
               onClick={handleGoogleSignup}
-              className="w-full flex items-center justify-center gap-3 bg-white hover:bg-bg-light border border-border-col text-text-primary font-medium py-2.5 rounded-lg transition-colors focus:ring-4 focus:ring-gray-100 outline-none"
+              className="w-full flex items-center justify-center gap-3 bg-white hover:bg-bg-light border border-border-col text-text-primary font-medium py-2.5 rounded-lg transition-colors focus:ring-4 focus:ring-blue-100 outline-none text-sm"
             >
               <svg className="w-5 h-5" viewBox="0 0 24 24">
                 <path
                   fill="#4285F4"
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
                 />
                 <path
                   fill="#34A853"
@@ -313,7 +318,7 @@ export default function SignupPage() {
         </div>
       </main>
 
-      
+      <Footer />
     </div>
   )
 }

@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { Eye, EyeOff, Mail, Lock, ShoppingBag, ShieldAlert } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import AuthSuccessToast from '../components/AuthSuccessToast'
 
 export default function LoginPage() {
   const { login } = useAuth()
@@ -15,12 +16,21 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [successToastMsg, setSuccessToastMsg] = useState('')
 
   // Validation errors
   const [errors, setErrors] = useState({ email: '', password: '', form: '' })
 
   const redirectTarget = location.state?.from || '/'
   const redirectMessage = location.state?.message
+
+  const triggerSuccessAndRedirect = (userName) => {
+    const name = userName || 'User'
+    setSuccessToastMsg(`🎉 Login Successful! Welcome back, ${name}!`)
+    setTimeout(() => {
+      navigate(redirectTarget, { replace: true })
+    }, 2000)
+  }
 
   const validateField = (name, value) => {
     let error = ''
@@ -81,7 +91,7 @@ export default function LoginPage() {
     setLoading(false)
 
     if (res.success) {
-      navigate(redirectTarget, { replace: true })
+      triggerSuccessAndRedirect(res.name || res.user?.name)
     } else {
       setErrors((prev) => ({ ...prev, form: res.message }))
     }
@@ -91,19 +101,20 @@ export default function LoginPage() {
     setLoading(true)
     const res = await login('john@example.com', 'password123')
     setLoading(false)
-    if (res.success) navigate(redirectTarget, { replace: true })
+    if (res.success) triggerSuccessAndRedirect(res.name || res.user?.name)
   }
 
   const handleFacebookLogin = async () => {
     setLoading(true)
     const res = await login('john@example.com', 'password123')
     setLoading(false)
-    if (res.success) navigate(redirectTarget, { replace: true })
+    if (res.success) triggerSuccessAndRedirect(res.name || res.user?.name)
   }
 
   return (
     <div className="flex flex-col min-h-screen bg-bg-light">
-      
+      <AuthSuccessToast message={successToastMsg} />
+      <Navbar />
 
       <main className="flex-1 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-2xl border border-border-col shadow-card">
@@ -158,9 +169,14 @@ export default function LoginPage() {
 
             {/* Password Field */}
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-text-secondary mb-1">
-                Password
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label htmlFor="password" className="block text-sm font-medium text-text-secondary">
+                  Password
+                </label>
+                <a href="#/login" className="text-xs text-primary hover:underline font-medium">
+                  Forgot password?
+                </a>
+              </div>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-text-muted">
                   <Lock size={18} />
@@ -170,7 +186,7 @@ export default function LoginPage() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={handlePasswordChange}
-                  className={`w-full pl-10 pr-12 py-2.5 bg-white border ${
+                  className={`w-full pl-10 pr-10 py-2.5 bg-white border ${
                     errors.password ? 'border-danger focus:ring-red-100' : 'border-border-col focus:ring-blue-100'
                   } rounded-lg text-text-primary placeholder-text-muted outline-none focus:border-primary focus:ring-4 transition-all`}
                   placeholder="••••••••"
@@ -178,7 +194,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-text-muted hover:text-text-primary focus:outline-none"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-text-muted hover:text-text-secondary focus:outline-none"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -188,36 +204,34 @@ export default function LoginPage() {
               )}
             </div>
 
-            {/* Submit Button */}
             <button
               type="submit"
-              className="w-full bg-primary hover:bg-primary-dark text-white font-medium py-3 rounded-lg shadow-sm hover:shadow transition-all focus:ring-4 focus:ring-blue-100 outline-none"
+              disabled={loading}
+              className="w-full bg-primary hover:bg-primary-dark text-white font-medium py-3 rounded-lg shadow-sm hover:shadow transition-all focus:ring-4 focus:ring-blue-100 outline-none disabled:opacity-50"
             >
-              Sign In
+              {loading ? 'Logging in...' : 'Login'}
             </button>
           </form>
 
-          {/* Divider */}
-          <div className="relative my-6 flex items-center justify-center">
+          <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-border-col"></div>
             </div>
-            <span className="relative px-4 bg-white text-xs text-text-muted font-medium tracking-widest uppercase">
-              OR
-            </span>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-white px-2 text-text-muted font-medium">Or continue with</span>
+            </div>
           </div>
 
-          {/* Secondary Buttons */}
           <div className="space-y-3">
             <button
               type="button"
               onClick={handleGoogleLogin}
-              className="w-full flex items-center justify-center gap-3 bg-white hover:bg-bg-light border border-border-col text-text-primary font-medium py-2.5 rounded-lg transition-colors focus:ring-4 focus:ring-gray-100 outline-none"
+              className="w-full flex items-center justify-center gap-3 bg-white hover:bg-bg-light border border-border-col text-text-primary font-medium py-2.5 rounded-lg transition-colors focus:ring-4 focus:ring-blue-100 outline-none text-sm"
             >
               <svg className="w-5 h-5" viewBox="0 0 24 24">
                 <path
                   fill="#4285F4"
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
                 />
                 <path
                   fill="#34A853"
@@ -256,7 +270,7 @@ export default function LoginPage() {
         </div>
       </main>
 
-      
+      <Footer />
     </div>
   )
 }

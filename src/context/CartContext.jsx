@@ -9,28 +9,16 @@ export function CartProvider({ children }) {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false)
   const [authModalMessage, setAuthModalMessage] = useState('')
 
-  const [cartItems, setCartItems] = useState(() => {
-    try {
-      const stored = localStorage.getItem('cartItems')
-      return stored ? JSON.parse(stored) : []
-    } catch {
-      return []
-    }
-  })
+  // In-memory cart items state (no localStorage persistence for items)
+  const [cartItems, setCartItems] = useState([])
 
-  // Sync cart items with localStorage
-  useEffect(() => {
-    if (isAuthenticated) {
-      localStorage.setItem('cartItems', JSON.stringify(cartItems))
-    } else {
-      localStorage.removeItem('cartItems')
-    }
-  }, [cartItems, isAuthenticated])
-
-  // Clear cart on logout
+  // Clear cart & remove any legacy cart keys when logged out
   useEffect(() => {
     if (!isAuthenticated) {
       setCartItems([])
+      try {
+        localStorage.removeItem('cartItems')
+      } catch {}
     }
   }, [isAuthenticated])
 
@@ -48,7 +36,6 @@ export function CartProvider({ children }) {
    */
   const addToCart = (product, qty = 1) => {
     if (!isAuthenticated) {
-      // Show popup notification modal first before navigating to login
       openAuthModal('Please log in or register to add items to your shopping cart.')
       return {
         success: false,

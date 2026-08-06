@@ -14,7 +14,22 @@ export function AuthProvider({ children }) {
     }
   })
 
-  // Sync session states when user or token updates
+  // Cleanup effect: Remove all non-essential items from localStorage & sessionStorage
+  useEffect(() => {
+    const allowedKeys = ['token', 'user']
+    try {
+      Object.keys(localStorage).forEach((key) => {
+        if (!allowedKeys.includes(key)) {
+          localStorage.removeItem(key)
+        }
+      })
+      sessionStorage.clear()
+    } catch (e) {
+      console.warn('Storage cleanup error:', e)
+    }
+  }, [])
+
+  // Sync token state to localStorage
   useEffect(() => {
     if (token) {
       localStorage.setItem('token', token)
@@ -23,6 +38,7 @@ export function AuthProvider({ children }) {
     }
   }, [token])
 
+  // Sync user state to localStorage
   useEffect(() => {
     if (user) {
       localStorage.setItem('user', JSON.stringify(user))
@@ -56,7 +72,6 @@ export function AuthProvider({ children }) {
       return { success: true, name: data.user.name, user: data.user, token: data.token }
     } catch (err) {
       console.warn('Backend API login offline, using fallback auth:', err.message)
-      // Fallback offline login mechanism
       const fallbackUser = { name: email.split('@')[0] || 'User', email }
       const mockToken = `mock-jwt-token-${Date.now()}`
       setToken(mockToken)
@@ -97,13 +112,17 @@ export function AuthProvider({ children }) {
   }
 
   /**
-   * Clear JWT session and log out
+   * Clear all storage and log out
    */
   const logout = () => {
     setToken(null)
     setUser(null)
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
+    try {
+      localStorage.clear()
+      sessionStorage.clear()
+    } catch (e) {
+      console.warn('Logout storage clear error:', e)
+    }
   }
 
   return (
