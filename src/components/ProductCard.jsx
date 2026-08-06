@@ -164,8 +164,10 @@ export default function ProductCard({ product, mode = 'grid', wishlistIds = [], 
   const [showToast, setShowToast] = useState(false)
 
   const handleAddToCart = () => {
-    addToCart(product)
-    setShowToast(true)
+    const res = addToCart(product)
+    if (res && res.success) {
+      setShowToast(true)
+    }
   }
 
   return (

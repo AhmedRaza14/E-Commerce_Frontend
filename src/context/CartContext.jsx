@@ -1,10 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { useAuth } from './AuthContext'
+import AuthRequiredModal from '../components/AuthRequiredModal'
 
 const CartContext = createContext(null)
 
 export function CartProvider({ children }) {
   const { isAuthenticated } = useAuth()
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false)
+  const [authModalMessage, setAuthModalMessage] = useState('')
+
   const [cartItems, setCartItems] = useState(() => {
     try {
       const stored = localStorage.getItem('cartItems')
@@ -30,13 +34,22 @@ export function CartProvider({ children }) {
     }
   }, [isAuthenticated])
 
+  const openAuthModal = (msg) => {
+    setAuthModalMessage(msg || 'Please log in or create an account to perform this action.')
+    setIsAuthModalOpen(true)
+  }
+
+  const closeAuthModal = () => {
+    setIsAuthModalOpen(false)
+  }
+
   /**
-   * Add item to cart - Protected: Requires user authentication
+   * Add item to cart - Protected: Shows popup modal if unauthenticated
    */
   const addToCart = (product, qty = 1) => {
     if (!isAuthenticated) {
-      // Redirect unauthenticated user to login page
-      window.location.hash = '#/login'
+      // Show popup notification modal first before navigating to login
+      openAuthModal('Please log in or register to add items to your shopping cart.')
       return {
         success: false,
         requireAuth: true,
@@ -109,11 +122,22 @@ export function CartProvider({ children }) {
       removeFromCart,
       updateQuantity,
       clearCart,
+      openAuthModal,
+      closeAuthModal,
     }),
     [activeCartItems, cartCount, isAuthenticated]
   )
 
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>
+  return (
+    <CartContext.Provider value={value}>
+      {children}
+      <AuthRequiredModal
+        isOpen={isAuthModalOpen}
+        onClose={closeAuthModal}
+        customMessage={authModalMessage}
+      />
+    </CartContext.Provider>
+  )
 }
 
 export function useCart() {
