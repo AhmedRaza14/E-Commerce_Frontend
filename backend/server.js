@@ -526,8 +526,13 @@ async function initDefaultUsers() {
 initDefaultUsers()
 
 // ── Start Express Server ───────────────────────────────────────────────────
-app.listen(PORT, () => {
-  console.log(` Express + Firebase server is running on http://localhost:${PORT}`)
-})
+if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(` Express + Firebase server is running on http://localhost:${PORT}`)
+  })
+}
+
+module.exports = app
+
 
 
