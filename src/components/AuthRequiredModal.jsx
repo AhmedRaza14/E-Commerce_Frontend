@@ -1,16 +1,11 @@
 import { ShieldAlert, LogIn, X } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
 
 export default function AuthRequiredModal({ isOpen, onClose, customMessage }) {
-  const navigate = useNavigate()
-
   if (!isOpen) return null
 
   const handleLoginClick = () => {
     onClose()
-    navigate('/login', {
-      state: { message: customMessage || 'Please log in or register to add items to your cart.' }
-    })
+    window.location.hash = '#/login'
   }
 
   return (
