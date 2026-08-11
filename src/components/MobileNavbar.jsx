@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import DrawerMobile from './Drawer.mobile'
-import { Menu, Search, ShoppingCart, CheckCircle } from 'lucide-react'
+import { Menu, Search, ShoppingCart, Heart } from 'lucide-react'
 import { useCart } from '../context/CartContext'
+import { useWishlist } from '../features/wishlist/WishlistContext'
 
 export default function MobileNavbar({ cartCount: cartCountProp = 0 }) {
   const { cartCount: cartCountFromContext } = useCart()
+  const { wishlistCount } = useWishlist()
   const cartCount = cartCountProp ?? cartCountFromContext
   const [search, setSearch] = useState('')
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
@@ -62,6 +64,20 @@ export default function MobileNavbar({ cartCount: cartCountProp = 0 }) {
 
         <Link to="/" className="text-lg font-semibold text-text-primary">
           Brand
+        </Link>
+
+        {/* Wishlist icon with badge */}
+        <Link
+          to="/wishlist"
+          className="relative rounded-lg p-2 text-text-primary hover:bg-bg-light"
+          aria-label="Wishlist"
+        >
+          <Heart size={20} className={wishlistCount > 0 ? 'fill-danger text-danger' : ''} />
+          {wishlistCount > 0 && (
+            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white">
+              {wishlistCount}
+            </span>
+          )}
         </Link>
 
         <Link

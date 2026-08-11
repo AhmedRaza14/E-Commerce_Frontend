@@ -16,7 +16,8 @@ export function AuthProvider({ children }) {
 
   // Cleanup effect: Remove all non-essential items from localStorage & sessionStorage
   useEffect(() => {
-    const allowedKeys = ['token', 'user']
+    // 'wishlist' added here so useLocalStorage-persisted wishlist data is NOT wiped on mount
+    const allowedKeys = ['token', 'user', 'wishlist']
     try {
       Object.keys(localStorage).forEach((key) => {
         if (!allowedKeys.includes(key)) {

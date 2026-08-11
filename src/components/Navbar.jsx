@@ -4,9 +4,11 @@ import { ChevronDown, Menu, MessageSquare, Heart, Search, ShoppingBag, ShoppingC
 import MobileNavbar from './MobileNavbar'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
+import { useWishlist } from '../features/wishlist/WishlistContext'
 
 export default function Navbar({ cartCount: cartCountProp }) {
   const { cartCount: cartCountFromContext } = useCart()
+  const { wishlistCount } = useWishlist()
   const { currentUser, logout } = useAuth()
   const cartCount = cartCountProp ?? cartCountFromContext
   const [search, setSearch] = useState('')
@@ -100,7 +102,13 @@ export default function Navbar({ cartCount: cartCountProp }) {
               </div>
             )}
             <NavIcon icon={<MessageSquare size={20} />} label="Message" />
-            <NavIcon icon={<Heart size={20} />} label="Orders" />
+            {/* Wishlist icon with badge count — links to /wishlist page */}
+            <NavIcon
+              icon={<Heart size={20} />}
+              label="Wishlist"
+              to="/wishlist"
+              badge={wishlistCount}
+            />
             <NavIcon icon={<ShoppingCart size={20} />} label="My cart" to="/cart" badge={showCartBadge ? cartCount : 0} />
             {currentUser ? (
               <button

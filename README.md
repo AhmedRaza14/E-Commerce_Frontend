@@ -8,12 +8,12 @@ A modern, full-stack eCommerce web application featuring a React frontend powere
 
 ### Core App Experience
 * **Modern eCommerce UI**: Clean, responsive, pixel-perfect user interface built with Tailwind CSS.
-* **Responsive Navigation**: Header navbar with category selection, search bar, cart item counter badge, and auth buttons.
+* **Responsive Navigation**: Header navbar with category selection, search bar, cart item counter badge, wishlist badge, and auth buttons.
 * **Hero Banner & Sections**: Engaging hero banner with category navigation, deals overview, and promotional banners.
 * **Product Catalog & Search**: Interactive product listing with live search and filtering.
 * **Product Details View**: Comprehensive product detail view with image preview, stock status, ratings, full description, and quantity selector.
 * **Shopping Cart**: Dynamic shopping cart with real-time price calculations and quantity adjustments.
-* **Save for Later**: Wishlist saving functionality on product cards.
+* **Wishlist**: Persistent wishlist with toggle behavior, dedicated page, and one-click move-to-cart.
 * **Login & Signup**: User authentication UI forms with client-side validation.
 * **Checkout Page**: Checkout flow featuring shipping address entry, payment selection, and sticky order summary.
 
@@ -49,22 +49,63 @@ A modern, full-stack eCommerce web application featuring a React frontend powere
 * **Firebase Cloud Firestore**: Integrated via official `firebase-admin` SDK (`backend/config/firebase.js`).
 * **Flexible Credentials**: Supports loading from `backend/serviceAccountKey.json` or `backend/.env`.
 * **Automatic Fallback Engine**: Serves sample products if Firebase credentials are absent, ensuring offline availability.
-* **Database Auto-Seeding**: Automatically seeds Firestore collection on empty database requests, or manually via `npm run seed` / `POST /api/seed`.
+* **Database Auto-Seeding**: Automatically seeds Firestore collection on empty database requests, or manually via `npm run seed` / `POST /api/seed`
 
-### Week 6 Enhancements (User Authentication, Order Management & Live Deployment)
+### Week 6 Enhancements (User Authentication, Order Management & Vercel Deployment)
 * **User Authentication (JWT & Bcrypt)**:
-  * User Registration (`POST /api/auth/register`): Hashes user passwords with `bcryptjs` and saves account data.
-  * User Login (`POST /api/auth/login`): Verifies credentials and generates a signed JSON Web Token (JWT).
-  * Session Persistence: Stores JWT token and user profile in browser `localStorage`.
-* **Route Protection**:
+  * User Registration (`POST /api/auth/register`): Hashes user passwords with `bcryptjs` and saves account data to Firebase Cloud Firestore `users` table.
+  * User Login (`POST /api/auth/login`): Verifies hashed passwords and returns a signed JSON Web Token (JWT).
+  * Session Persistence: Manages JWT token and user profile in browser `localStorage`.
+  * **2-Second Success Popup Toast** (`AuthSuccessToast.jsx`): Displays an animated top-centered green success toast banner for 2 seconds upon successful login or registration before redirecting.
+* **Route & Action Protection**:
   * Protected Routes (`ProtectedRoute.jsx`): Restricts access to `/cart` and `/checkout` pages to authenticated users only.
-  * Automatic Redirects: Unauthenticated users are redirected to `/login` with an alert message.
-* **Order Management & DB Integration**:
+  * **Interactive Login Popup Modal** (`AuthRequiredModal.jsx`): Unauthenticated visitors attempting to add products to cart are prompted with a popup modal before navigating to login.
+* **Order & User Database Management**:
   * Order Model (`Order.js`): Standardized order structure (`user`, `products`, `totalPrice`, `shippingDetails`, `status`, `createdAt`).
-  * Place Order API (`POST /api/orders`): Saves order data directly to Firebase Firestore (or in-memory storage) on checkout.
-  * Order Confirmation: Displays an animated success modal with the generated Order ID and purchase summary.
-* **Centralized API Base URL & Deployment Ready**:
-  * Environment Config (`src/config/api.js`): Uses `VITE_API_URL` for live deployment and falls back to `http://localhost:5000/api` during local development.
+  * Place Order API (`POST /api/orders`): Saves customer orders directly to Firebase Firestore on checkout.
+  * Users API (`GET /api/users`): Database endpoint to inspect registered accounts with hashed passwords.
+* **Vercel Serverless Backend & Cloud Deployment Ready**:
+  * Serverless Express Config (`backend/api/index.js` & `backend/vercel.json`): Configured for 100% free Vercel deployment without requiring any credit card.
+  * Environment Config (`src/config/api.js`): Dynamic API base URL using `VITE_API_URL`.
+
+### Week 7 Enhancements (Advanced Frontend Features)
+* **Custom React Hooks** (`src/shared/hooks/`):
+  * `useLocalStorage(key, initialValue)` — Syncs any state to `localStorage` automatically. Used by wishlist for persistence across page refreshes.
+  * `useDebounce(value, delay)` — Delays state updates until the user stops changing a value. Applied to the product search bar (400ms delay) to prevent expensive filter recalculation on every keystroke.
+  * `useFetch(url)` — Generic data fetching hook that manages `loading`, `error`, `data`, and `refetch` states. Replaces manual fetch boilerplate in the Product Listing Page.
+* **Full Wishlist System**:
+  * `WishlistContext.jsx` — Global wishlist state using `useLocalStorage` for persistence.
+  * Heart toggle button on every Product Card and Product Detail page.
+  * Dedicated `/wishlist` page with product grid, empty state, remove button, and one-click **Move to Cart**.
+  * Wishlist item count badge displayed in both desktop Navbar and Mobile Navbar.
+  * Wishlist data persists across page refreshes via `localStorage`.
+* **Performance Optimizations**:
+  * `React.memo()` on `ProductCard` — Prevents unnecessary re-renders when parent state changes but product props haven't changed.
+  * `useMemo()` on the filtered/searched product list — Only recalculates when `debouncedSearch`, `products`, `filters`, or `sortBy` change.
+  * `useCallback()` on all handler functions (`addToCart`, `toggleWishlist`, `handleGoCompare`, etc.) — Stable function references prevent child re-render cascades.
+  * `React.lazy()` + `Suspense` — All page-level components are lazily loaded (only downloaded when the user navigates to that route). Spinner fallback shown during load.
+  * `loading="lazy"` attribute on all product images — Browser only loads images when they scroll into the viewport.
+* **Error Boundaries** (`src/shared/components/ErrorBoundary.jsx`):
+  * Class-based `ErrorBoundary` component using `getDerivedStateFromError` + `componentDidCatch`.
+  * Wraps all major pages: Home, Products, Product Detail, Cart, Checkout, Wishlist, Compare.
+  * Displays a friendly fallback UI with "Try Again" and "Go to Homepage" buttons instead of a blank white screen.
+  * Logs full error + component stack to the console for debugging.
+* **Feature-Based Folder Architecture**:
+  * Codebase restructured into `features/` (cart, wishlist, products) and `shared/` (components, hooks).
+  * Zero broken imports — old `context/CartContext.jsx` and `components/StarRating.jsx` re-export from new locations for backward compatibility.
+* **Product Comparison Feature** (Bonus):
+  * `CompareContext.jsx` — Manages up to 3 products selected for side-by-side comparison.
+  * Comparison checkbox on every Product Card (grid & list view).
+  * **Floating comparison bar** appears at the bottom of the screen when 2+ products are selected.
+  * `/compare` page shows products side-by-side with visual winner highlights:
+    * 🟢 Green cell = winner in that category (best price / top rating / most stock)
+    * 🔴 Red cell = not the best
+    * 🏆 Trophy badge labels: "Best Price", "Top Rated", "Best Stock"
+    * Price difference shown ("+$X.XX more" vs cheapest)
+    * Visual rating fill bar (green/yellow/red based on score)
+  * Comparison selection cleared when user clicks "Back to Products" or "Clear All".
+
+> **⚠️ Backend Note:** No backend code was modified in Week 7. All changes are purely frontend (`src/` folder only).
 
 ---
 
@@ -73,20 +114,25 @@ A modern, full-stack eCommerce web application featuring a React frontend powere
 | Page | Route | Access | Description |
 | :--- | :--- | :--- | :--- |
 | **Home** | `/` | Public | Hero banner, featured products, category blocks, deals section, regional suppliers, newsletter |
-| **Product Listing** | `/products` | Public | Catalog view with live search, category/price/brand filters, and grid/list toggles |
-| **Product Details** | `/products/:id` | Public | Detailed product overview, image preview, stock status, ratings, description, quantity selector |
+| **Product Listing** | `/products` | Public | Catalog view with debounced search, category/price/brand filters, grid/list toggles, compare checkboxes |
+| **Product Details** | `/products/:id` | Public | Detailed product overview, image preview, stock status, ratings, description, quantity selector, wishlist toggle |
 | **Shopping Cart** | `/cart` | 🔒 Protected | Item list, quantity adjustments, item removal, discount code input, order subtotal |
-| **Login** | `/login` | Public | User sign-in interface with JWT authentication & validation |
-| **Signup** | `/signup` | Public | Account registration form with field validation & password hashing |
+| **Login** | `/login` | Public | User sign-in interface with JWT authentication & 2s success toast popup |
+| **Signup** | `/signup` | Public | Account registration form with password hashing & 2s success toast popup |
 | **Checkout** | `/checkout` | 🔒 Protected | Shipping info form, order review, payment method selection, database order creation |
+| **Wishlist** | `/wishlist` | Public | Saved products grid with remove & move-to-cart actions, persistent across refreshes |
+| **Compare** | `/compare` | Public | Side-by-side product comparison table with visual winner highlights for price & rating |
 
 ---
 
 ## 🛠️ Tech Stack
 
 * **Frontend**: React 18, Vite, Tailwind CSS, React Router DOM (`HashRouter`), Lucide React, React Country Flag, React World Flags
-* **State Management**: React Context API (`CartContext`, `AuthContext`)
-* **Backend**: Node.js, Express.js, CORS, Dotenv, JWT (`jsonwebtoken`), Password Hashing (`bcryptjs`)
+* **State Management**: React Context API (`CartContext`, `AuthContext`, `WishlistContext`, `CompareContext`)
+* **Custom Hooks**: `useLocalStorage`, `useDebounce`, `useFetch`
+* **Performance**: `React.memo`, `useMemo`, `useCallback`, `React.lazy`, `Suspense`, image lazy loading
+* **Error Handling**: Class-based `ErrorBoundary` component
+* **Backend**: Node.js, Express.js, Serverless Vercel Functions (`@vercel/node`), CORS, Dotenv, JWT (`jsonwebtoken`), Password Hashing (`bcryptjs`)
 * **Database**: Firebase Cloud Firestore (`firebase-admin` SDK) with fallback in-memory collection
 * **Image Assets**: Local public assets (`public/images/`) with fallback placeholder handling
 
@@ -138,64 +184,102 @@ The backend Express server runs on **`http://localhost:5000`** (or your live dep
 
 ```
 ecommerce-frontend-main/
-├── backend/                        # Express Server & Firebase Setup
+├── backend/                          # Express Server & Firebase Setup (unchanged in Week 7)
+│   ├── api/
+│   │   └── index.js                  # Vercel serverless function entrypoint
 │   ├── config/
-│   │   └── firebase.js             # Firebase Admin SDK initialization & credential check
+│   │   └── firebase.js               # Firebase Admin SDK initialization & credential check
 │   ├── models/
-│   │   └── Product.js              # Product Schema definition
-│   ├── .env.example                # Template for environment configuration
-│   ├── package.json                # Express backend dependencies & scripts
-│   ├── seed.js                     # Firestore database seed script (npm run seed)
-│   └── server.js                   # Main Express application & REST API routes
+│   │   ├── Product.js                # Product Schema definition
+│   │   ├── User.js                   # User Schema definition & validation
+│   │   └── Order.js                  # Order Schema definition & ID generator
+│   ├── .env.example                  # Template for environment configuration
+│   ├── package.json                  # Express backend dependencies & scripts
+│   ├── seed.js                       # Firestore database seed script (npm run seed)
+│   ├── server.js                     # Main Express application & REST API routes
+│   └── vercel.json                   # Vercel backend routing & serverless build config
 │
-├── public/                         # Public Assets
-│   └── images/                     # Product images (tshirt.jpg, camera.jpg, laptop.jpg, etc.)
+├── public/                           # Public Assets
+│   └── images/                       # Product catalog image files
 │
-├── src/                            # React Application Source Code
-│   ├── components/                 # Reusable UI Components
-│   │   ├── Navbar.jsx              # Main header navigation
-│   │   ├── MobileNavbar.jsx        # Mobile header navigation
-│   │   ├── Drawer.mobile.jsx       # Mobile slide-out drawer
-│   │   ├── FilterSidebar.jsx       # Category, Brand, Price, and Rating sidebar filters
-│   │   ├── ProductCard.jsx         # Product preview grid/list card
-│   │   ├── CartItem.jsx            # Cart item row component
-│   │   ├── CartSummary.jsx         # Cart total & checkout breakdown
-│   │   ├── ToastNotification.jsx   # UI notification alert
-│   │   ├── Footer.jsx              # Application footer
-│   │   ├── Newsletter.jsx          # Email newsletter subscription box
-│   │   ├── SalesSection.jsx        # Promotional sales section
-│   │   ├── BlockItemsGroup.jsx     # Home & Outdoor section component
-│   │   └── BlockItemsGroup2.jsx    # Consumer Electronics section component
+├── src/                              # React Application Source
 │   │
-│   ├── context/                    # React Context API State Management
-│   │   ├── CartContext.jsx         # Cart state (add, remove, update qty, clear)
-│   │   └── AuthContext.jsx         # User authentication state
+│   ├── features/                     # ⭐ NEW (Week 7) — Feature-based architecture
+│   │   ├── cart/
+│   │   │   ├── CartContext.jsx       # Cart state & protected add-to-cart (moved from context/)
+│   │   │   ├── CartItem.jsx          # Cart item row component (moved from components/)
+│   │   │   └── CartSummary.jsx       # Cart total & checkout breakdown (moved from components/)
+│   │   ├── wishlist/
+│   │   │   ├── WishlistContext.jsx   # ⭐ NEW — Global wishlist with useLocalStorage persistence
+│   │   │   └── WishlistPage.jsx      # ⭐ NEW — /wishlist route page
+│   │   └── products/
+│   │       ├── ProductCard.jsx       # Product card with React.memo, compare checkbox (moved)
+│   │       ├── ProductListingPage.jsx # Product catalog with useFetch, useDebounce (moved)
+│   │       ├── ProductDetailPage.jsx  # Product detail with wishlist integration (moved)
+│   │       ├── CompareContext.jsx    # ⭐ NEW — Compare up to 3 products
+│   │       └── ComparePage.jsx       # ⭐ NEW — /compare route with winner highlights
 │   │
-│   ├── pages/                      # Page Components
-│   │   ├── HomePage.jsx            # Main landing page
-│   │   ├── ProductListingPage.jsx  # Products catalog with search & filters
-│   │   ├── ProductDetailPage.jsx   # Detailed product view
-│   │   ├── CartPage.jsx            # Shopping cart overview
-│   │   ├── LoginPage.jsx           # User sign-in page
-│   │   ├── SignupPage.jsx          # User registration page
-│   │   └── CheckoutPage.jsx        # Order checkout page
+│   ├── shared/                       # ⭐ NEW (Week 7) — Shared utilities
+│   │   ├── components/
+│   │   │   ├── ErrorBoundary.jsx     # ⭐ NEW — Class-based error boundary
+│   │   │   ├── Spinner.jsx           # ⭐ NEW — Suspense loading fallback
+│   │   │   ├── StarRating.jsx        # Star rating (moved from components/)
+│   │   │   └── ToastNotification.jsx # Toast alert (moved from components/)
+│   │   └── hooks/
+│   │       ├── useLocalStorage.js    # ⭐ NEW — Sync state to localStorage
+│   │       ├── useDebounce.js        # ⭐ NEW — Debounce a value by delay ms
+│   │       └── useFetch.js           # ⭐ NEW — Generic data fetching hook
+│   │
+│   ├── components/                   # Remaining layout & UI components
+│   │   ├── AuthRequiredModal.jsx     # Interactive modal prompting login on restricted actions
+│   │   ├── AuthSuccessToast.jsx      # 2-second success toast notification popup
+│   │   ├── Navbar.jsx                # ⭐ UPDATED — Wishlist badge added
+│   │   ├── MobileNavbar.jsx          # ⭐ UPDATED — Wishlist badge added
+│   │   ├── Drawer.mobile.jsx         # Mobile slide-out drawer
+│   │   ├── FilterSidebar.jsx         # Category, Brand, Price, and Rating sidebar filters
+│   │   ├── StarRating.jsx            # Re-exports from shared/components/StarRating.jsx
+│   │   ├── ProtectedRoute.jsx        # Guard component for restricted routes (/cart, /checkout)
+│   │   ├── Footer.jsx                # Application footer
+│   │   ├── Newsletter.jsx            # Email newsletter subscription box
+│   │   ├── SalesSection.jsx          # Promotional sales section
+│   │   ├── BlockItemsGroup.jsx       # Home & Outdoor section component
+│   │   └── BlockItemsGroup2.jsx      # Consumer Electronics section component
+│   │
+│   ├── context/                      # React Context (legacy location — re-exports new locations)
+│   │   ├── CartContext.jsx           # Re-exports from features/cart/CartContext.jsx
+│   │   └── AuthContext.jsx           # ⭐ UPDATED — added 'wishlist' to localStorage allowedKeys
+│   │
+│   ├── pages/                        # Page Components
+│   │   ├── HomePage.jsx              # Main landing page
+│   │   ├── CartPage.jsx              # ⭐ UPDATED — imports from features/cart/
+│   │   ├── LoginPage.jsx             # User sign-in page
+│   │   ├── SignupPage.jsx            # User registration page
+│   │   └── CheckoutPage.jsx          # Order checkout page
+│   │
+│   ├── config/
+│   │   └── api.js                    # Centralized API base URL resolver (VITE_API_URL)
+│   │
+│   ├── data/
+│   │   ├── products.js               # Static product data & sidebar categories
+│   │   └── cartData.js               # Static saved-for-later data
 │   │
 │   ├── utils/
-│   │   └── helpers.js              # Helper functions (img(), formatPrice(), etc.)
-│   ├── App.jsx                     # Route definitions & HashRouter setup
-│   ├── main.jsx                    # Application entry point with Context Providers
-│   └── index.css                   # Global Tailwind CSS styles
+│   │   └── helpers.js                # Helper functions (img(), formatPrice(), etc.)
+│   │
+│   ├── App.jsx                       # ⭐ UPDATED — React.lazy, Suspense, ErrorBoundary, new routes
+│   ├── main.jsx                      # ⭐ UPDATED — WishlistProvider & CompareProvider added
+│   └── index.css                     # Global Tailwind CSS styles
 │
-├── .gitignore                      # Git ignore rules
-├── README.md                       # Project documentation
-├── package.json                    # Frontend dependencies & build scripts
-├── tailwind.config.js              # Tailwind CSS configuration
-└── vite.config.js                  # Vite bundler configuration
+├── .gitignore                        # Git ignore rules (protects .env and serviceAccountKey.json)
+├── README.md                         # Project documentation
+├── package.json                      # Frontend dependencies & build scripts
+├── tailwind.config.js                # Tailwind CSS configuration
+└── vite.config.js                    # Vite bundler configuration
 ```
 
 ---
 
-## ⚙️ Installation & Setup
+## ⚙️ Local Installation & Running Instructions
 
 ### 1. Setup Backend
 
@@ -206,99 +290,76 @@ cd backend
 # Install backend dependencies
 npm install
 
-# (Optional) Seed Cloud Firestore database
-npm run seed
-
-# Start Express server
+# Start Express server locally
 npm start
 ```
-The backend server runs on `http://localhost:5000`.
+The backend server runs locally on `http://localhost:5000`.
 
 ### 2. Setup Frontend
 
 ```bash
-# Open a terminal in the root project directory
+# Open a second terminal in the root project directory
 npm install
 
 # Start Vite development server
 npm run dev
 ```
-The frontend application will open on `http://localhost:5173`.
+The frontend application will open locally on `http://localhost:5173`.
 
 ---
 
-## 🚀 Live Deployment Guide
+## 🚀 Live Cloud Deployment Guide (100% Free - NO Credit Card Required)
 
-### Backend Hosting Platform Comparison: Render vs Railway
+### 1. Deploy Backend API to Vercel
+1. Push your repository code to GitHub.
+2. Log into [Vercel.com](https://vercel.com) using your GitHub account.
+3. Click **Add New...** → **Project**.
+4. Import your `ecommerce-frontend-main` GitHub repository.
+5. Click **Edit** next to **Root Directory** and select/type: `backend`.
+6. Under **Environment Variables**, add:
+   - `JWT_SECRET` = `your_chosen_secret_key`
+   - `FIREBASE_PROJECT_ID` = `your-firebase-project-id`
+   - `FIREBASE_CLIENT_EMAIL` = `your-firebase-client-email`
+   - `FIREBASE_PRIVATE_KEY` = `"-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"`
+7. Click **Deploy**. Vercel will generate your live backend API URL (e.g. `https://ecommerce-backend-api.vercel.app`).
 
-| Feature | **Render** (Recommended for Portfolios) | **Railway** |
-| :--- | :--- | :--- |
-| **Free Tier** | Free Web Service (no credit card required) | $5 / 500 hours trial credit |
-| **Ease of Setup** | Extremely simple GitHub import | Very easy GitHub import |
-| **Cold Starts** | Goes to sleep after 15 min inactivity (~30s wake up) | No sleeping while credits last |
-| **Monorepo Support** | Easy (Set Root Directory = `backend`) | Easy (Set Root Directory = `backend`) |
-
-> 💡 **Recommendation for your project:**
-> - Use **Render** if you want a **100% free, permanent URL** that stays online indefinitely for portfolio showcases without needing a trial renewal or credit card.
-> - Use **Railway** if you prefer faster deployments without any initial 30-second cold starts while trial credits last.
-
----
-
-### Option A: Deploying Backend to Render
-1. Push your repository to GitHub.
-2. Sign up at [Render.com](https://render.com) with GitHub.
-3. Click **New +** → **Web Service**.
-4. Connect your `ecommerce-frontend-main` GitHub repository.
-5. Configure deployment settings:
-   - **Name**: `ecommerce-backend-api`
-   - **Root Directory**: `backend`
-   - **Environment**: `Node`
-   - **Build Command**: `npm install`
-   - **Start Command**: `npm start` (or `node server.js`)
-6. Add Environment Variables under **Advanced**:
-   - `PORT` = `5000`
-   - `JWT_SECRET` = `your_secret_jwt_key_2026`
-   - `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` (if using Cloud Firestore)
-7. Click **Create Web Service**. Once deployed, copy your live backend URL (e.g. `https://ecommerce-backend-api.onrender.com`).
-
----
-
-### Option B: Deploying Backend to Railway
-1. Sign up at [Railway.app](https://railway.app) with GitHub.
-2. Click **New Project** → **Deploy from GitHub repo**.
-3. Select your repository `ecommerce-frontend-main`.
-4. In Settings:
-   - **Root Directory**: `backend`
-   - **Start Command**: `npm start`
-5. In Variables, add:
-   - `PORT` = `5000`
-   - `JWT_SECRET` = `your_secret_jwt_key_2026`
-6. Under **Networking**, click **Generate Domain**.
-7. Copy your Railway live URL (e.g. `https://ecommerce-backend-production.up.railway.app`).
-
----
-
-### Deploying Frontend to Vercel / Netlify
-1. Log into [Vercel](https://vercel.com) or [Netlify](https://netlify.com) with GitHub.
-2. Import your GitHub repository.
-3. Set Build Settings:
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-4. Add Environment Variable:
-   - `VITE_API_URL` = `https://your-deployed-backend-url/api` (your Render or Railway backend URL)
-5. Click **Deploy**. Test your live site end-to-end!
+### 2. Deploy Frontend App to Vercel
+1. On Vercel Dashboard, click **Add New...** → **Project**.
+2. Select your `ecommerce-frontend-main` repository again.
+3. Leave **Root Directory** as `./` (Default).
+4. Under **Environment Variables**, add:
+   - `VITE_API_URL` = `https://ecommerce-backend-api.vercel.app/api` *(Your Vercel backend URL + `/api`)*
+5. Click **Deploy**.
 
 ---
 
 ## 📹 Video Demo & Submission Checklist
 
+### Week 7 Deliverables
+- [x] `useLocalStorage` custom hook — syncs state to localStorage automatically.
+- [x] `useDebounce` custom hook — debounces product search bar (400ms delay).
+- [x] `useFetch` custom hook — handles loading, error, data, refetch for any API call.
+- [x] Wishlist page (`/wishlist`) with persistent state, toggle behavior, and move-to-cart.
+- [x] Wishlist item count badge in Navbar (desktop & mobile).
+- [x] `React.memo()` applied to `ProductCard` with comment explaining why.
+- [x] `useMemo()` applied to filtered product list with comment explaining why.
+- [x] `useCallback()` applied to all handler functions with comment explaining why.
+- [x] `React.lazy()` + `Suspense` implemented for all 9 pages with Spinner fallback.
+- [x] `loading="lazy"` on all product images for viewport-based loading.
+- [x] `ErrorBoundary` class component wrapping all major pages.
+- [x] Feature-based folder structure (`features/`, `shared/`) with zero broken imports.
+- [x] Product Comparison feature (Bonus) — floating bar + `/compare` page with winner highlights.
+- [ ] Commit all code to GitHub with descriptive commit message.
+- [ ] Record a 3–5 minute screen recording demonstrating all Week 7 features.
+
+### Previous Weeks
 - [x] Full-stack application connected with JWT auth & orders.
-- [x] User registration & login with password hashing.
+- [x] User registration & login with password hashing (`bcryptjs`).
+- [x] 2-Second success popup toast before navigating to home page.
 - [x] Route protection for Cart and Checkout.
 - [x] Orders saved to backend database on Place Order.
-- [ ] Live deployed frontend URL (Vercel/Netlify).
-- [ ] Live deployed backend URL (Render/Railway).
-- [ ] Record a 3-5 minute walkthrough video demonstrating all features and include link in submission.
+- [x] Live deployed frontend URL (Vercel).
+- [x] Live deployed backend URL (Vercel Serverless).
 
 ---
 
